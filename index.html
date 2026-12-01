@@ -16,6 +16,8 @@ button.sm{width:auto;padding:6px 10px;font-size:13px}
 .r2{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.r2:last-child{border:0}
 .r2 span:first-child{color:var(--mu)}b{font-variant-numeric:tabular-nums}.ok{color:var(--ok)}.bad{color:var(--bad)}.big{font-size:24px}.mu{color:var(--mu);font-size:12px}
 .cap{text-transform:capitalize}.op{border-top:1px solid var(--line);padding:10px 0}.op:first-of-type{border:0}.act{display:flex;gap:6px;margin-top:6px}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kc{background:var(--in);border:1px solid var(--line);border-radius:12px;padding:10px}.kc .k{color:var(--mu);font-size:12px}.kc .v{font-size:18px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}.kc .d{color:var(--mu);font-size:11px;margin-top:3px}
+.stp{display:flex;gap:4px}.stp input{text-align:center;min-width:0}.stp button{width:40px;padding:0;flex:none}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
 nav button{background:none;color:var(--mu);border-radius:0;padding:16px 4px;font-size:14px}nav button.on{color:var(--ok)}
 .seg{display:flex;gap:6px;margin-bottom:8px}.seg button{background:#1f2937;color:var(--tx)}.seg button.on{background:var(--ok);color:#04130d}
@@ -35,14 +37,13 @@ nav button{background:none;color:var(--mu);border-radius:0;padding:16px 4px;font
 
  <div class="card"><h2 id="ttl">Nueva operación</h2>
   <label>Fecha y hora</label><input id="dt" type="datetime-local">
-  <h2 style="margin-top:14px">Venta de USDT</h2>
-  <div class="g2"><div><label>USDT vendidos</label><input id="uv" type="number" inputmode="decimal" step="any" value="500"></div>
-  <div><label>Tasa de venta (Bs)</label><input id="rv" type="number" inputmode="decimal" step="any" value="1000"></div></div>
-  <h2 style="margin-top:14px">Compra en USD</h2>
+  <h2 style="margin-top:14px">Entradas rápidas</h2>
   <div class="g3"><div><label>USD comprados</label><input id="uc" type="number" inputmode="decimal" step="any" value="500"></div>
   <div><label>Tasa de compra (Bs)</label><input id="rc" type="number" inputmode="decimal" step="any" value="800"></div>
-  <div><label>Comisión extra %</label><input id="com" type="number" inputmode="decimal" step="any" value="0"></div></div>
-  <div class="mu">La tasa de compra ya trae el % de intervención (arriba). Deja esto en 0 salvo comisión extra.</div>
+  <div><label>Tasa de venta (Bs)</label><input id="rv" type="number" inputmode="decimal" step="any" value="1000"></div></div>
+  <div class="g2"><div><label>Comisión extra %</label><input id="com" type="number" inputmode="decimal" step="any" value="0"></div>
+  <div><label>USDT a vender (automático)</label><input id="uva" readonly></div></div>
+  <div class="mu">La tasa de compra ya trae el % de intervención (arriba). Deja la comisión extra en 0 salvo que aplique. Los USDT salen de los USD comprados, las comisiones y el factor de la ruta.</div>
   <h2 style="margin-top:14px">Banco / ruta y comisiones</h2>
   <label>Ruta</label><select id="rt"></select>
   <div class="g2"><div><label id="lbk">Banco de Venezuela / débito del banco %</label><input id="bk" type="number" inputmode="decimal" step="any" value="2.5"></div>
@@ -51,11 +52,12 @@ nav button{background:none;color:var(--mu);border-radius:0;padding:16px 4px;font
   <div><label>Redondeo seguro (paso)</label><input id="rnd" type="number" inputmode="decimal" step="any" value="1"></div></div>
   <div class="mu" id="rtn"></div>
   <h2 style="margin-top:14px">Pagos móviles (fondeo)</h2>
-  <div class="g3"><div><label>Cantidad</label><input id="pmn" type="number" inputmode="numeric" value="0"></div>
+  <div class="g3"><div><label>Cantidad</label><div class="stp"><button type="button" class="s" id="pmdn">−</button><input id="pmn" type="number" inputmode="numeric" min="0" value="0"><button type="button" class="s" id="pmup">+</button></div></div>
   <div><label>Total movilizado (Bs)</label><input id="pmt" type="number" inputmode="decimal" step="any" value="0"></div>
   <div><label>Comisión %</label><input id="pmp" type="number" inputmode="decimal" step="any" value="0"></div></div>
  </div>
 
+ <div class="card"><h2>Resumen de la operación</h2><div class="kg" id="resu"></div></div>
  <div class="card" id="res"></div>
  <div class="g2"><button id="sv">Guardar operación</button><button id="cn" class="s" style="display:none">Cancelar edición</button></div>
 </section>
@@ -91,7 +93,7 @@ const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,lt
 const lbl=d=>`${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 let D={};try{D=JSON.parse(localStorage.getItem('bancave'))||{}}catch(e){}
 D=Object.assign({cap:1500,dpw:5,ops:[],gas:[]},D);
-const mig=()=>D.ops.forEach(o=>{if(/^Banco de Venezuela/.test(o.rt||''))o.rt='Banco de Venezuela (débito banco) → B Pay';else if(o.rt==='Banco Provincial')o.rt='Banco Provincial → G Pay (anclado a B Pay)'});mig();
+const mig=()=>D.ops.forEach(o=>{if(/^Banco de Venezuela/.test(o.rt||''))o.rt='Banco de Venezuela (débito banco) → B Pay';else if(/^Banco Provincial/.test(o.rt||''))o.rt='Banco Provincial → G Pay (anclado a B Pay)'});mig();
 const save=()=>{try{localStorage.setItem('bancave',JSON.stringify(D))}catch(e){alert('No se pudo guardar en este navegador')}};
 const RT={'Banco de Venezuela (débito banco) → B Pay':{t:'bdv',bk:2.5,pg:4.1,a:'Banco de Venezuela / débito del banco',b:'B Pay / conversión a USDT',n:'B Pay',note:'Paso directo por B Pay. El % del banco es el débito/comisión del banco (no de B Pay ni de Binance); el % de B Pay es el de conversión a USDT. Ambos editables.'},
  'Mercantil → Zinli → P2P':{t:'mz',bk:0,pg:0,a:'Mercantil / débito del banco',b:'Zinli / comisión',n:'Zinli',note:'Zinli → P2P: USDT = USD netos ÷ factor (ej. 1,020 · 1,025 · 1,030 · 1,032).'},
@@ -110,15 +112,23 @@ const g=id=>+$(id).value||0;
 const totG=()=>D.ops.reduce((s,o)=>s+o.gu,0),totE=()=>D.gas.reduce((s,x)=>s+x.m,0);
 // ---------- Cálculo
 function calc(){
- const uv=g('uv'),rv=g('rv'),uc=g('uc'),rc=g('rc'),com=g('com'),bk=g('bk'),pg=g('pg'),pmt=g('pmt'),pmp=g('pmp');
- const ing=uv*rv,cb=uc*rc,cc=cb*com/100,pmf=pmt*pmp/100,sob=ing-cb-cc-pmf;
- const fx=rt().t=='mz'?(g('fx')||1):1,rnd=g('rnd')||1,dB=uc*bk/100,dP=uc*pg/100,net=uc-dB-dP,rec=net/fx,seg=Math.floor(uc*(1-bk/100)/rnd+1e-9)*rnd,dif=rec-uv,gu=rv?dif+sob/rv:0;
- return{rt:$('rt').value,fx,rnd,seg,net,uv,rv,uc,rc,com,bk,pg,pmn:g('pmn'),pmt,pmp,ing,cb,cc,pmf,sob,dB,dP,rec,dif,gu,gb:gu*rv};
+ const rv=g('rv'),uc=g('uc'),rc=g('rc'),com=g('com'),bk=g('bk'),pg=g('pg'),pmt=g('pmt'),pmp=g('pmp');
+  const fx=rt().t=='mz'?(g('fx')||1):1,rnd=g('rnd')||1,dB=uc*bk/100,dP=uc*pg/100,net=uc-dB-dP,rec=net/fx,mx=uc*(1-bk/100),seg=Math.floor(mx/rnd+1e-9)*rnd;
+ const uv=rec,ing=uv*rv,cb=uc*rc,cc=cb*com/100,pmf=pmt*pmp/100,sob=ing-cb-cc-pmf,gu=rv?sob/rv:0;
+ return{rt:$('rt').value,fx,rnd,seg,mx,net,uv,rv,uc,rc,com,bk,pg,pmn:g('pmn'),pmt,pmp,ing,cb,cc,pmf,sob,dB,dP,rec,gu,gb:gu*rv};
 }
 function showCalc(){
  const c=calc(),k=col(c.gu),r=(a,b,cl='')=>`<div class="r2"><span>${a}</span><b class="${cl}">${b}</b></div>`;
+ $('uva').value=f(c.rec);const costo=c.cb+c.cc+c.pmf,util=c.ing-costo,rd=c.rnd%1?2:0,
+  K=(a,v,d,cl='')=>`<div class="kc"><div class="k">${a}</div><div class="v ${cl}">${v}</div><div class="d">${d}</div></div>`;
+ $('resu').innerHTML=K('Costo real compra',f(costo)+' Bs','compra '+f(c.cb)+' + extra '+f(c.cc)+' + Pago Móvil '+f(c.pmf))+
+  K('Venta estimada',f(c.ing)+' Bs',f(c.uv)+' USDT × '+f(c.rv))+
+  K('Utilidad preliminar',f(util)+' Bs',f(c.rv?util/c.rv:0)+' USDT',col(util))+
+  K('Margen preliminar',costo?f(util/costo*100)+'%':'—','sobre el costo · sobre la venta: '+(c.ing?f(util/c.ing*100)+'%':'—'),col(util))+
+  K('Máximo teórico seguro',f(c.mx)+' USD','USD − '+f(c.bk)+'% del banco')+
+  K('Monto recomendado',f(c.seg,rd)+' USD','redondeo a '+f(c.rnd,rd),'ok');
  $('res').innerHTML=`<h2>Desglose</h2>`+r('Monto recomendado a pasar (tras '+f(c.bk)+'% banco)',f(c.seg,c.rnd%1?2:0)+' USD','ok')+
-  r('Ingreso por vender '+f(c.uv)+' USDT','+ '+f(c.ing)+' Bs')+
+  r('Ingreso por vender '+f(c.uv)+' USDT (automático)','+ '+f(c.ing)+' Bs')+
   r('Costo de comprar '+f(c.uc)+' USD','− '+f(c.cb)+' Bs')+
   r('Comisión de compra ('+f(c.com)+'%)','− '+f(c.cc)+' Bs')+
   r('Comisión Pago Móvil ('+c.pmn+' pagos, '+f(c.pmp)+'%)','− '+f(c.pmf)+' Bs')+
@@ -126,7 +136,6 @@ function showCalc(){
   r('Descuento del banco ('+f(c.bk)+'%)','− '+f(c.dB)+' USD')+
   r('Descuento '+(RT[c.rt]?RT[c.rt].n:'pasarela')+' ('+f(c.pg)+'%)','− '+f(c.dP)+' USD')+
   (c.fx!=1?r('Factor P2P Zinli (÷ '+f(c.fx,3)+')','USD netos '+f(c.net)+' → '+f(c.rec)+' USDT'):'')+r('USDT recibidos tras comisiones','= '+f(c.rec)+' USDT')+
-  r('Diferencia vs USDT vendidos','= '+f(c.dif)+' USDT',col(c.dif))+
   `<div class="r2"><span><b>Ganancia neta</b></span><b class="${k} big">${f(c.gu)} USDT</b></div>`+
   r('Equivalente en Bs','= '+f(c.gb)+' Bs',k)+
   r('Rendimiento sobre lo vendido',c.uv?f(c.gu/c.uv*100)+'%':'—',k);
@@ -142,15 +151,16 @@ document.querySelectorAll('#t0 input,#t0 select').forEach(e=>e.addEventListener(
 $('cap').oninput=()=>{D.cap=g('cap');save();capView();gview()};
 function resetForm(){editId=null;$('ttl').textContent='Nueva operación';$('sv').textContent='Guardar operación';$('cn').style.display='none';$('dt').value=lts(new Date())}
 $('sv').onclick=()=>{
- const c=calc();if(!c.uv&&!c.uc){alert('Ingresa los datos de la operación');return}
+ const c=calc();if(!c.uc){alert('Ingresa los datos de la operación');return}
  c.ts=new Date($('dt').value||Date.now()).toISOString();
  if(editId){const i=D.ops.findIndex(o=>o.id===editId);c.id=editId;D.ops[i]=c}else{c.id=Date.now();D.ops.push(c)}
  save();resetForm();showCalc();view();alert('Operación guardada');
 };
 $('cn').onclick=resetForm;
+$('pmup').onclick=()=>{$('pmn').value=g('pmn')+1;showCalc()};$('pmdn').onclick=()=>{$('pmn').value=Math.max(0,g('pmn')-1);showCalc()};
 function edit(id){
  const o=D.ops.find(x=>x.id===id);if(!o)return;editId=id;
- if(o.rt&&RT[o.rt])$('rt').value=o.rt;['uv','rv','uc','rc','com','bk','pg','pmn','pmt','pmp','fx','rnd'].forEach(k=>{if(o[k]!=null)$(k).value=o[k]});rtUI(false);
+ if(o.rt&&RT[o.rt])$('rt').value=o.rt;['rv','uc','rc','com','bk','pg','pmn','pmt','pmp','fx','rnd'].forEach(k=>{if(o[k]!=null)$(k).value=o[k]});rtUI(false);
  $('dt').value=lts(new Date(o.ts));$('ttl').textContent='Editando operación';$('sv').textContent='Actualizar operación';$('cn').style.display='';
  tab(0);showCalc();window.scrollTo(0,0);
 }
