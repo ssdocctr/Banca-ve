@@ -45,8 +45,8 @@ nav button{background:none;color:var(--mu);border-radius:0;padding:16px 4px;font
   <div class="mu">La tasa de compra ya trae el % de intervención (arriba). Deja esto en 0 salvo comisión extra.</div>
   <h2 style="margin-top:14px">Banco / ruta y comisiones</h2>
   <label>Ruta</label><select id="rt"></select>
-  <div class="g2"><div><label id="lbk">Banco / débito %</label><input id="bk" type="number" inputmode="decimal" step="any" value="2.5"></div>
-  <div><label id="lpg">Pasarela / conversión %</label><input id="pg" type="number" inputmode="decimal" step="any" value="4.1"></div></div>
+  <div class="g2"><div><label id="lbk">Banco de Venezuela / débito del banco %</label><input id="bk" type="number" inputmode="decimal" step="any" value="2.5"></div>
+  <div><label id="lpg">B Pay / conversión a USDT %</label><input id="pg" type="number" inputmode="decimal" step="any" value="4.1"></div></div>
   <div class="g2"><div id="fxw" style="display:none"><label>Factor P2P Zinli</label><input id="fx" type="number" inputmode="decimal" step="any" value="1.030"></div>
   <div><label>Redondeo seguro (paso)</label><input id="rnd" type="number" inputmode="decimal" step="any" value="1"></div></div>
   <div class="mu" id="rtn"></div>
@@ -91,16 +91,19 @@ const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,lt
 const lbl=d=>`${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 let D={};try{D=JSON.parse(localStorage.getItem('bancave'))||{}}catch(e){}
 D=Object.assign({cap:1500,dpw:5,ops:[],gas:[]},D);
+const mig=()=>D.ops.forEach(o=>{if(/^Banco de Venezuela/.test(o.rt||''))o.rt='Banco de Venezuela (débito banco) → B Pay';else if(o.rt==='Banco Provincial')o.rt='Banco Provincial → G Pay (anclado a B Pay)'});mig();
 const save=()=>{try{localStorage.setItem('bancave',JSON.stringify(D))}catch(e){alert('No se pudo guardar en este navegador')}};
-const RT={'Banco de Venezuela + Bipay / Binance':{t:'bdv',bk:2.5,pg:4.1,a:'Bipay',b:'Binance / Geopay'},
- 'Mercantil → Zinli → P2P':{t:'mz',bk:0,pg:0,a:'Mercantil',b:'Zinli'},
- 'Banco Provincial':{t:'ot',bk:1.5,pg:4.1,a:'Banco',b:'Pasarela'},'Banesco':{t:'ot',bk:1.5,pg:4.1,a:'Banco',b:'Pasarela'},
- 'Bancamiga':{t:'ot',bk:1.5,pg:4.1,a:'Banco',b:'Pasarela'},'Otro banco':{t:'ot',bk:0,pg:0,a:'Banco',b:'Pasarela'}};
+const RT={'Banco de Venezuela (débito banco) → B Pay':{t:'bdv',bk:2.5,pg:4.1,a:'Banco de Venezuela / débito del banco',b:'B Pay / conversión a USDT',n:'B Pay',note:'Paso directo por B Pay. El % del banco es el débito/comisión del banco (no de B Pay ni de Binance); el % de B Pay es el de conversión a USDT. Ambos editables.'},
+ 'Mercantil → Zinli → P2P':{t:'mz',bk:0,pg:0,a:'Mercantil / débito del banco',b:'Zinli / comisión',n:'Zinli',note:'Zinli → P2P: USDT = USD netos ÷ factor (ej. 1,020 · 1,025 · 1,030 · 1,032).'},
+ 'Banco Provincial → G Pay (anclado a B Pay)':{t:'ot',bk:1.5,pg:4.1,a:'Provincial / débito del banco',b:'G Pay / conversión',n:'G Pay',note:'Provincial deposita por G Pay (anclado a B Pay). El % del banco es del banco; el % de G Pay es el de conversión. Ambos editables.'},
+ 'Banesco':{t:'ot',bk:1.5,pg:4.1,a:'Banesco / débito del banco',b:'Pasarela / conversión',n:'pasarela',note:''},
+ 'Bancamiga':{t:'ot',bk:1.5,pg:4.1,a:'Bancamiga / débito del banco',b:'Pasarela / conversión',n:'pasarela',note:''},
+ 'Otro banco':{t:'ot',bk:0,pg:0,a:'Banco / débito del banco',b:'Pasarela / conversión',n:'pasarela',note:''}};
 $('rt').innerHTML=Object.keys(RT).map(k=>`<option>${k}</option>`).join('');
 const rt=()=>RT[$('rt').value];
 function rtUI(set){const r=rt();if(set){$('bk').value=r.bk;$('pg').value=r.pg}
- $('lbk').textContent=r.a+' / débito %';$('lpg').textContent=r.b+' / conversión %';$('fxw').style.display=r.t=='mz'?'':'none';
- $('rtn').textContent=r.t=='mz'?'Zinli → P2P: USDT = USD netos ÷ factor (ej. 1,020 · 1,025 · 1,030 · 1,032).':''}
+ $('lbk').textContent=r.a+' %';$('lpg').textContent=r.b+' %';$('fxw').style.display=r.t=='mz'?'':'none';
+ $('rtn').textContent=r.note||''}
 $('rt').onchange=()=>{rtUI(true);showCalc()};
 let editId=null,mode='d';
 const g=id=>+$(id).value||0;
@@ -120,8 +123,8 @@ function showCalc(){
   r('Comisión de compra ('+f(c.com)+'%)','− '+f(c.cc)+' Bs')+
   r('Comisión Pago Móvil ('+c.pmn+' pagos, '+f(c.pmp)+'%)','− '+f(c.pmf)+' Bs')+
   r('Bs sobrantes','= '+f(c.sob)+' Bs ≈ '+f(c.rv?c.sob/c.rv:0)+' USDT',col(c.sob))+
-  r('Descuento banco ('+f(c.bk)+'%)','− '+f(c.dB)+' USD')+
-  r('Descuento pasarela ('+f(c.pg)+'%)','− '+f(c.dP)+' USD')+
+  r('Descuento del banco ('+f(c.bk)+'%)','− '+f(c.dB)+' USD')+
+  r('Descuento '+(RT[c.rt]?RT[c.rt].n:'pasarela')+' ('+f(c.pg)+'%)','− '+f(c.dP)+' USD')+
   (c.fx!=1?r('Factor P2P Zinli (÷ '+f(c.fx,3)+')','USD netos '+f(c.net)+' → '+f(c.rec)+' USDT'):'')+r('USDT recibidos tras comisiones','= '+f(c.rec)+' USDT')+
   r('Diferencia vs USDT vendidos','= '+f(c.dif)+' USDT',col(c.dif))+
   `<div class="r2"><span><b>Ganancia neta</b></span><b class="${k} big">${f(c.gu)} USDT</b></div>`+
@@ -196,7 +199,7 @@ $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObject
 $('im').onclick=()=>$('file').click();
 $('file').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{
  try{const j=JSON.parse(r.result);if(!Array.isArray(j.ops)||!Array.isArray(j.gas))throw 0;
-  if(confirm('Esto reemplaza tus datos actuales ('+D.ops.length+' operaciones). ¿Continuar?')){D=Object.assign({cap:1500,dpw:5},j);save();init()}}
+  if(confirm('Esto reemplaza tus datos actuales ('+D.ops.length+' operaciones). ¿Continuar?')){D=Object.assign({cap:1500,dpw:5},j);mig();save();init()}}
  catch(x){alert('Archivo no válido')}};r.readAsText(fl);e.target.value=''};
 // ---------- Gastos
 $('ga').onclick=()=>{const m=g('gm'),c=$('gc').value.trim();if(!c||!m){alert('Escribe el concepto y el monto');return}
