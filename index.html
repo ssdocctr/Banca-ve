@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0f14">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Banca VE"><title>Banca VE</title>
+<style>
+:root{--bg:#0b0f14;--card:#141a22;--in:#0f141b;--line:#2a3441;--tx:#f1f5f9;--mu:#9aa7b8;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif;padding-bottom:70px}
+.wrap{max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 12px}h1{font-size:18px;margin:6px 0 12px}h2{font-size:14px;color:var(--mu);margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+label{display:block;color:var(--mu);font-size:12px;margin:8px 0 4px}
+input,select,button{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{background:var(--ok);color:#04130d;font-weight:700;border:0;cursor:pointer}button.s{background:#1f2937;color:var(--tx);border:1px solid var(--line)}button.r{background:#3a1d1d;color:#fecaca}
+button.sm{width:auto;padding:6px 10px;font-size:13px}
+.r2{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.r2:last-child{border:0}
+.r2 span:first-child{color:var(--mu)}b{font-variant-numeric:tabular-nums}.ok{color:var(--ok)}.bad{color:var(--bad)}.big{font-size:24px}.mu{color:var(--mu);font-size:12px}
+.cap{text-transform:capitalize}.op{border-top:1px solid var(--line);padding:10px 0}.op:first-of-type{border:0}.act{display:flex;gap:6px;margin-top:6px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{background:none;color:var(--mu);border-radius:0;padding:16px 4px;font-size:14px}nav button.on{color:var(--ok)}
+.seg{display:flex;gap:6px;margin-bottom:8px}.seg button{background:#1f2937;color:var(--tx)}.seg button.on{background:var(--ok);color:#04130d}
+</style></head><body><div class="wrap">
+<h1>Banca VE · Calculadora de ganancias</h1>
+
+<section id="t0" class="on">
+ <div class="card"><h2>Capital y acumulado</h2>
+  <label>Capital inicial (USDT)</label><input id="cap" type="number" inputmode="decimal" step="any">
+  <div id="capres" style="margin-top:6px"></div></div>
+
+ <div class="card"><h2>Tasa BCV + intervención</h2>
+  <div class="g3"><div><label>Tasa BCV (Bs/USD)</label><input id="bcv" type="number" inputmode="decimal" step="any"></div>
+  <div><label>Intervención %</label><input id="ipct" type="number" inputmode="decimal" step="any" value="0.5"></div>
+  <div><label>Tasa con %</label><input id="tint" readonly></div></div>
+  <button id="bb" class="s" style="margin-top:8px">Actualizar desde BCV</button><div class="mu" id="bst" style="margin-top:6px">Sin actualizar. Puedes escribirla a mano: el % se suma solo y pasa a la tasa de compra.</div></div>
+
+ <div class="card"><h2 id="ttl">Nueva operación</h2>
+  <label>Fecha y hora</label><input id="dt" type="datetime-local">
+  <h2 style="margin-top:14px">Venta de USDT</h2>
+  <div class="g2"><div><label>USDT vendidos</label><input id="uv" type="number" inputmode="decimal" step="any" value="500"></div>
+  <div><label>Tasa de venta (Bs)</label><input id="rv" type="number" inputmode="decimal" step="any" value="1000"></div></div>
+  <h2 style="margin-top:14px">Compra en USD</h2>
+  <div class="g3"><div><label>USD comprados</label><input id="uc" type="number" inputmode="decimal" step="any" value="500"></div>
+  <div><label>Tasa de compra (Bs)</label><input id="rc" type="number" inputmode="decimal" step="any" value="800"></div>
+  <div><label>Comisión extra %</label><input id="com" type="number" inputmode="decimal" step="any" value="0"></div></div>
+  <div class="mu">La tasa de compra ya trae el % de intervención (arriba). Deja esto en 0 salvo comisión extra.</div>
+  <h2 style="margin-top:14px">Banco / ruta y comisiones</h2>
+  <label>Ruta</label><select id="rt"></select>
+  <div class="g2"><div><label id="lbk">Banco / débito %</label><input id="bk" type="number" inputmode="decimal" step="any" value="2.5"></div>
+  <div><label id="lpg">Pasarela / conversión %</label><input id="pg" type="number" inputmode="decimal" step="any" value="4.1"></div></div>
+  <div class="g2"><div id="fxw" style="display:none"><label>Factor P2P Zinli</label><input id="fx" type="number" inputmode="decimal" step="any" value="1.030"></div>
+  <div><label>Redondeo seguro (paso)</label><input id="rnd" type="number" inputmode="decimal" step="any" value="1"></div></div>
+  <div class="mu" id="rtn"></div>
+  <h2 style="margin-top:14px">Pagos móviles (fondeo)</h2>
+  <div class="g3"><div><label>Cantidad</label><input id="pmn" type="number" inputmode="numeric" value="0"></div>
+  <div><label>Total movilizado (Bs)</label><input id="pmt" type="number" inputmode="decimal" step="any" value="0"></div>
+  <div><label>Comisión %</label><input id="pmp" type="number" inputmode="decimal" step="any" value="0"></div></div>
+ </div>
+
+ <div class="card" id="res"></div>
+ <div class="g2"><button id="sv">Guardar operación</button><button id="cn" class="s" style="display:none">Cancelar edición</button></div>
+</section>
+
+<section id="t1">
+ <div class="card"><div class="seg"><button data-m="d" class="on">Día</button><button data-m="w">Semana</button><button data-m="m">Mes</button></div>
+  <input id="ref" type="date"><div id="sum" style="margin-top:10px"></div></div>
+ <div class="card"><h2>Operaciones del periodo</h2><div id="list"></div></div>
+ <div class="card"><h2>Plan / proyección semanal</h2>
+  <label>Días que planeo operar por semana</label><input id="dpw" type="number" min="1" max="7" inputmode="numeric">
+  <div id="proj" style="margin-top:6px"></div></div>
+ <div class="card"><h2>Respaldo</h2><div class="g2"><button class="s" id="ex">Exportar JSON</button><button class="s" id="im">Importar JSON</button></div>
+  <input id="file" type="file" accept="application/json" style="display:none"></div>
+</section>
+
+<section id="t2">
+ <div class="card"><h2>Nuevo gasto en USDT</h2>
+  <label>Concepto</label><input id="gc" type="text" placeholder="Ej: comida, internet…">
+  <div class="g2"><div><label>Monto (USDT)</label><input id="gm" type="number" inputmode="decimal" step="any"></div>
+  <div><label>Fecha</label><input id="gd" type="date"></div></div>
+  <button id="ga" style="margin-top:10px">Añadir gasto</button></div>
+ <div class="card" id="gsum"></div>
+ <div class="card"><h2>Gastos</h2><div id="glist"></div></div>
+</section>
+</div>
+<nav><button class="on" data-t="0">Calcular</button><button data-t="1">Historial</button><button data-t="2">Gastos</button></nav>
+
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f=(n,d=2)=>(+n||0).toLocaleString('es-VE',{minimumFractionDigits:d,maximumFractionDigits:d}),col=n=>n>=0?'ok':'bad';
+const DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,lts=d=>`${dkey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const lbl=d=>`${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+let D={};try{D=JSON.parse(localStorage.getItem('bancave'))||{}}catch(e){}
+D=Object.assign({cap:1500,dpw:5,ops:[],gas:[]},D);
+const save=()=>{try{localStorage.setItem('bancave',JSON.stringify(D))}catch(e){alert('No se pudo guardar en este navegador')}};
+const RT={'Banco de Venezuela + Bipay / Binance':{t:'bdv',bk:2.5,pg:4.1,a:'Bipay',b:'Binance / Geopay'},
+ 'Mercantil → Zinli → P2P':{t:'mz',bk:0,pg:0,a:'Mercantil',b:'Zinli'},
+ 'Banco Provincial':{t:'ot',bk:1.5,pg:4.1,a:'Banco',b:'Pasarela'},'Banesco':{t:'ot',bk:1.5,pg:4.1,a:'Banco',b:'Pasarela'},
+ 'Bancamiga':{t:'ot',bk:1.5,pg:4.1,a:'Banco',b:'Pasarela'},'Otro banco':{t:'ot',bk:0,pg:0,a:'Banco',b:'Pasarela'}};
+$('rt').innerHTML=Object.keys(RT).map(k=>`<option>${k}</option>`).join('');
+const rt=()=>RT[$('rt').value];
+function rtUI(set){const r=rt();if(set){$('bk').value=r.bk;$('pg').value=r.pg}
+ $('lbk').textContent=r.a+' / débito %';$('lpg').textContent=r.b+' / conversión %';$('fxw').style.display=r.t=='mz'?'':'none';
+ $('rtn').textContent=r.t=='mz'?'Zinli → P2P: USDT = USD netos ÷ factor (ej. 1,020 · 1,025 · 1,030 · 1,032).':''}
+$('rt').onchange=()=>{rtUI(true);showCalc()};
+let editId=null,mode='d';
+const g=id=>+$(id).value||0;
+const totG=()=>D.ops.reduce((s,o)=>s+o.gu,0),totE=()=>D.gas.reduce((s,x)=>s+x.m,0);
+// ---------- Cálculo
+function calc(){
+ const uv=g('uv'),rv=g('rv'),uc=g('uc'),rc=g('rc'),com=g('com'),bk=g('bk'),pg=g('pg'),pmt=g('pmt'),pmp=g('pmp');
+ const ing=uv*rv,cb=uc*rc,cc=cb*com/100,pmf=pmt*pmp/100,sob=ing-cb-cc-pmf;
+ const fx=rt().t=='mz'?(g('fx')||1):1,rnd=g('rnd')||1,dB=uc*bk/100,dP=uc*pg/100,net=uc-dB-dP,rec=net/fx,seg=Math.floor(uc*(1-bk/100)/rnd+1e-9)*rnd,dif=rec-uv,gu=rv?dif+sob/rv:0;
+ return{rt:$('rt').value,fx,rnd,seg,net,uv,rv,uc,rc,com,bk,pg,pmn:g('pmn'),pmt,pmp,ing,cb,cc,pmf,sob,dB,dP,rec,dif,gu,gb:gu*rv};
+}
+function showCalc(){
+ const c=calc(),k=col(c.gu),r=(a,b,cl='')=>`<div class="r2"><span>${a}</span><b class="${cl}">${b}</b></div>`;
+ $('res').innerHTML=`<h2>Desglose</h2>`+r('Monto recomendado a pasar (tras '+f(c.bk)+'% banco)',f(c.seg,c.rnd%1?2:0)+' USD','ok')+
+  r('Ingreso por vender '+f(c.uv)+' USDT','+ '+f(c.ing)+' Bs')+
+  r('Costo de comprar '+f(c.uc)+' USD','− '+f(c.cb)+' Bs')+
+  r('Comisión de compra ('+f(c.com)+'%)','− '+f(c.cc)+' Bs')+
+  r('Comisión Pago Móvil ('+c.pmn+' pagos, '+f(c.pmp)+'%)','− '+f(c.pmf)+' Bs')+
+  r('Bs sobrantes','= '+f(c.sob)+' Bs ≈ '+f(c.rv?c.sob/c.rv:0)+' USDT',col(c.sob))+
+  r('Descuento banco ('+f(c.bk)+'%)','− '+f(c.dB)+' USD')+
+  r('Descuento pasarela ('+f(c.pg)+'%)','− '+f(c.dP)+' USD')+
+  (c.fx!=1?r('Factor P2P Zinli (÷ '+f(c.fx,3)+')','USD netos '+f(c.net)+' → '+f(c.rec)+' USDT'):'')+r('USDT recibidos tras comisiones','= '+f(c.rec)+' USDT')+
+  r('Diferencia vs USDT vendidos','= '+f(c.dif)+' USDT',col(c.dif))+
+  `<div class="r2"><span><b>Ganancia neta</b></span><b class="${k} big">${f(c.gu)} USDT</b></div>`+
+  r('Equivalente en Bs','= '+f(c.gb)+' Bs',k)+
+  r('Rendimiento sobre lo vendido',c.uv?f(c.gu/c.uv*100)+'%':'—',k);
+ capView();
+}
+function capView(){
+ const gt=totG(),cap=g('cap');
+ $('capres').innerHTML=`<div class="r2"><span>Ganancia acumulada</span><b class="${col(gt)}">${f(gt)} USDT</b></div>
+ <div class="r2"><span>Sobre el capital</span><b class="${col(gt)}">${cap?f(gt/cap*100)+'%':'—'}</b></div>
+ <div class="r2"><span>Capital actual (con ganancias)</span><b>${f(cap+gt)} USDT</b></div>`;
+}
+document.querySelectorAll('#t0 input,#t0 select').forEach(e=>e.addEventListener('input',showCalc));
+$('cap').oninput=()=>{D.cap=g('cap');save();capView();gview()};
+function resetForm(){editId=null;$('ttl').textContent='Nueva operación';$('sv').textContent='Guardar operación';$('cn').style.display='none';$('dt').value=lts(new Date())}
+$('sv').onclick=()=>{
+ const c=calc();if(!c.uv&&!c.uc){alert('Ingresa los datos de la operación');return}
+ c.ts=new Date($('dt').value||Date.now()).toISOString();
+ if(editId){const i=D.ops.findIndex(o=>o.id===editId);c.id=editId;D.ops[i]=c}else{c.id=Date.now();D.ops.push(c)}
+ save();resetForm();showCalc();view();alert('Operación guardada');
+};
+$('cn').onclick=resetForm;
+function edit(id){
+ const o=D.ops.find(x=>x.id===id);if(!o)return;editId=id;
+ if(o.rt&&RT[o.rt])$('rt').value=o.rt;['uv','rv','uc','rc','com','bk','pg','pmn','pmt','pmp','fx','rnd'].forEach(k=>{if(o[k]!=null)$(k).value=o[k]});rtUI(false);
+ $('dt').value=lts(new Date(o.ts));$('ttl').textContent='Editando operación';$('sv').textContent='Actualizar operación';$('cn').style.display='';
+ tab(0);showCalc();window.scrollTo(0,0);
+}
+function del(id){if(confirm('¿Eliminar esta operación?')){D.ops=D.ops.filter(o=>o.id!==id);save();view();showCalc()}}
+// ---------- Historial
+function range(m,ref){
+ const d=new Date(ref+'T00:00');let a,b;
+ if(m=='d'){a=d;b=new Date(d);b.setDate(b.getDate()+1)}
+ else if(m=='w'){a=new Date(d);a.setDate(a.getDate()-((a.getDay()+6)%7));b=new Date(a);b.setDate(b.getDate()+7)}
+ else{a=new Date(d.getFullYear(),d.getMonth(),1);b=new Date(d.getFullYear(),d.getMonth()+1,1)}
+ return[a,b];
+}
+function view(){
+ const[a,b]=range(mode,$('ref').value||dkey(new Date()));
+ const L=D.ops.filter(o=>{const t=new Date(o.ts);return t>=a&&t<b}).sort((x,y)=>new Date(y.ts)-new Date(x.ts));
+ const tu=L.reduce((s,o)=>s+o.gu,0),tb=L.reduce((s,o)=>s+o.gb,0),by={};
+ L.forEach(o=>{const k=dkey(new Date(o.ts));by[k]=by[k]||{n:0,u:0,b:0};by[k].n++;by[k].u+=o.gu;by[k].b+=o.gb});
+ const title={d:'Día',w:'Semana',m:'Mes'}[mode]+' · '+(mode=='d'?lbl(a):mode=='w'?'Lun '+pad(a.getDate())+'/'+pad(a.getMonth()+1)+' al Dom '+(x=>pad(x.getDate())+'/'+pad(x.getMonth()+1))(new Date(b-864e5)):a.toLocaleDateString('es-VE',{month:'long',year:'numeric'}));
+ let rows='';
+ if(mode!='d')for(let t=new Date(a);t<b;t.setDate(t.getDate()+1)){const k=dkey(t),v=by[k];
+  if(mode=='w'||v)rows+=`<div class="r2"><span class="cap">${lbl(t).slice(0,-5)}</span><span>${v?v.n+' op.':'—'}</span><b class="${col(v?v.u:0)}">${f(v?v.u:0)} USDT</b></div>`}
+ $('sum').innerHTML=`<div class="mu cap">${title}</div>${rows}
+  <div class="r2"><span><b>Total (${L.length} operaciones)</b></span><b class="${col(tu)} big">${f(tu)} USDT</b></div>
+  <div class="r2"><span>Equivalente en Bs</span><b class="${col(tb)}">${f(tb)} Bs</b></div>`;
+ $('list').innerHTML=L.length?L.map(o=>{const t=new Date(o.ts);return`<div class="op"><div class="r2" style="border:0;padding:0"><span class="cap">${lbl(t)} · ${pad(t.getHours())}:${pad(t.getMinutes())}</span><b class="${col(o.gu)}">${f(o.gu)} USDT</b></div>
+  <div class="mu">${esc(o.rt||'')} · Vendió ${f(o.uv)} USDT a ${f(o.rv)} · compró ${f(o.uc)} USD a ${f(o.rc)} · ganancia ${f(o.gb)} Bs</div>
+  <div class="act"><button class="s sm" onclick="edit(${o.id})">Editar</button><button class="r sm" onclick="del(${o.id})">Eliminar</button></div></div>`}).join(''):'<div class="mu">Sin operaciones en este periodo.</div>';
+ proj();
+}
+function proj(){
+ const lim=Date.now()-28*864e5,L=D.ops.filter(o=>new Date(o.ts)>=lim),days=new Set(L.map(o=>dkey(new Date(o.ts)))).size;
+ const avg=days?L.reduce((s,o)=>s+o.gu,0)/days:0,w=avg*D.dpw,[a,b]=range('w',dkey(new Date()));
+ const cur=D.ops.filter(o=>{const t=new Date(o.ts);return t>=a&&t<b}).reduce((s,o)=>s+o.gu,0);
+ $('proj').innerHTML=days?`<div class="r2"><span>Promedio por día operado (últ. 28 días)</span><b>${f(avg)} USDT</b></div>
+  <div class="r2"><span>Proyección semanal (${D.dpw} días)</span><b class="${col(w)}">${f(w)} USDT</b></div>
+  <div class="r2"><span>Proyección mensual (≈4,33 semanas)</span><b class="${col(w)}">${f(w*4.33)} USDT</b></div>
+  <div class="r2"><span>Semanal sobre capital</span><b>${D.cap?f(w/D.cap*100)+'%':'—'}</b></div>
+  <div class="r2"><span>Esta semana va</span><b class="${col(cur)}">${f(cur)} USDT${w>0?' ('+f(cur/w*100,0)+'% del plan)':''}</b></div>`:'<div class="mu">Guarda operaciones para ver la proyección.</div>';
+}
+function gview(){if($('t1').classList.contains('on'))proj()}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));view()});
+$('ref').oninput=view;$('dpw').oninput=()=>{D.dpw=Math.min(7,Math.max(1,g('dpw')||5));save();proj()};
+// ---------- Respaldo
+$('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));
+ a.download='banca-ve-respaldo-'+dkey(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('im').onclick=()=>$('file').click();
+$('file').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{
+ try{const j=JSON.parse(r.result);if(!Array.isArray(j.ops)||!Array.isArray(j.gas))throw 0;
+  if(confirm('Esto reemplaza tus datos actuales ('+D.ops.length+' operaciones). ¿Continuar?')){D=Object.assign({cap:1500,dpw:5},j);save();init()}}
+ catch(x){alert('Archivo no válido')}};r.readAsText(fl);e.target.value=''};
+// ---------- Gastos
+$('ga').onclick=()=>{const m=g('gm'),c=$('gc').value.trim();if(!c||!m){alert('Escribe el concepto y el monto');return}
+ D.gas.push({id:Date.now(),c,m,d:$('gd').value||dkey(new Date())});save();$('gc').value='';$('gm').value='';gastos()};
+function gastos(){
+ const te=totE(),gt=totG();
+ $('gsum').innerHTML=`<div class="r2"><span>Total gastado</span><b class="bad">${f(te)} USDT</b></div>
+  <div class="r2"><span>Ganancia acumulada</span><b class="${col(gt)}">${f(gt)} USDT</b></div>
+  <div class="r2"><span><b>Balance neto (ganancia − gastos)</b></span><b class="${col(gt-te)} big">${f(gt-te)} USDT</b></div>
+  <div class="r2"><span>Capital actual (capital + balance)</span><b>${f(D.cap+gt-te)} USDT</b></div>`;
+ $('glist').innerHTML=D.gas.length?[...D.gas].sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).map(x=>{const t=new Date(x.d+'T00:00');
+  return`<div class="op"><div class="r2" style="border:0;padding:0"><span>${esc(x.c)}</span><b class="bad">− ${f(x.m)} USDT</b></div><div class="mu cap">${lbl(t)}</div>
+  <div class="act"><button class="r sm" onclick="delG(${x.id})">Eliminar</button></div></div>`}).join(''):'<div class="mu">Sin gastos registrados.</div>';
+}
+function delG(id){if(confirm('¿Eliminar este gasto?')){D.gas=D.gas.filter(x=>x.id!==id);save();gastos();capView()}}
+// ---------- Pestañas / arranque
+function tab(n){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
+ document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i==n));if(n==1)view();if(n==2)gastos()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(+b.dataset.t));
+const bcvCalc=()=>{const v=g('bcv')*(1+g('ipct')/100);$('tint').value=v?v.toFixed(4):'';return v};
+function applyBcv(){const v=bcvCalc();if(v)$('rc').value=+v.toFixed(4);D.bcv=g('bcv');D.ipct=g('ipct');save();showCalc()}
+['bcv','ipct'].forEach(i=>$(i).addEventListener('input',applyBcv));
+async function get(u,json){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return json?await r.json():await r.text()}finally{clearTimeout(t)}}
+const parseBcv=h=>{const e=new DOMParser().parseFromString(h,'text/html').querySelector('#dolar strong');return e?parseFloat(e.textContent.trim().replace(/\./g,'').replace(',','.')):NaN};
+$('bb').onclick=async()=>{$('bst').textContent='Consultando…';
+ const src=[['BCV (directo)',()=>get('https://www.bcv.org.ve/').then(parseBcv)],
+  ['BCV (vía proxy público)',()=>get('https://api.allorigins.win/raw?url='+encodeURIComponent('https://www.bcv.org.ve/')).then(parseBcv)],
+  ['DolarAPI (espejo del BCV)',()=>get('https://ve.dolarapi.com/v1/dolares/oficial',1).then(j=>+j.promedio)]];
+ for(const[n,fn]of src){try{const v=await fn();if(v>0&&isFinite(v)){$('bcv').value=v;applyBcv();$('bst').textContent='✓ '+n+' · '+new Date().toLocaleString('es-VE');return}}catch(e){}}
+ $('bst').textContent='No se pudo consultar (bloqueo del navegador o sin conexión). Escribe la tasa a mano: el % se calcula solo.'};
+function init(){$('cap').value=D.cap;$('dpw').value=D.dpw;$('ref').value=dkey(new Date());$('gd').value=dkey(new Date());resetForm();$('bcv').value=D.bcv||'';$('ipct').value=D.ipct??0.5;rtUI(true);const v=bcvCalc();if(v)$('rc').value=+v.toFixed(4);showCalc();view();gastos()}
+init();
+(()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#0b0f14';x.fillRect(0,0,180,180);
+ x.fillStyle='#34d399';x.font='bold 110px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('$',90,98);
+ const u=c.toDataURL('image/png'),a=document.createElement('link');a.rel='apple-touch-icon';a.href=u;document.head.appendChild(a);
+ const m=document.createElement('link');m.rel='manifest';m.href=URL.createObjectURL(new Blob([JSON.stringify({name:'Banca VE',short_name:'Banca VE',display:'standalone',
+ background_color:'#0b0f14',theme_color:'#0b0f14',start_url:location.href.split('#')[0],icons:[{src:u,sizes:'180x180',type:'image/png'}]})],{type:'application/manifest+json'}));document.head.appendChild(m)})();
+</script></body></html>
