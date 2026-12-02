@@ -71,14 +71,14 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-si
 <div class="card"><h2>Guía de ejecución</h2><div id="guia"></div></div>
 <div class="card"><h2>Resumen de la operación</h2><div class="kg" id="resu"></div></div>
 
-<details class="card"><summary>Ajustes avanzados</summary>
+<div hidden id="adv">
  <label>Comisión de depósito en Binance %</label><input id="dep" type="number" inputmode="decimal" step="any" value="0">
  <div class="g2"><div><label>Comisión extra % (compra)</label><input id="com" type="number" inputmode="decimal" step="any" value="0"></div>
  <div><label>Redondeo seguro (paso)</label><input id="rnd" type="number" inputmode="decimal" step="any" value="1"></div></div>
  <label>Pagos móviles (solo registro, sin comisión)</label>
  <div class="stp"><button type="button" class="s" id="pmdn" aria-label="Restar uno">−</button><input id="pmn" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Cantidad de pagos móviles"><button type="button" class="s" id="pmup" aria-label="Sumar uno">+</button></div>
  <label>Total movilizado (Bs)</label><input id="pmt" type="number" inputmode="decimal" step="any" value="0">
- <label>Fecha y hora</label><input id="dt" type="datetime-local"></details>
+ <label>Fecha y hora</label><input id="dt" type="datetime-local"></div>
 
 <details class="card"><summary>Simulación con tasa final</summary>
  <div class="g2" style="margin-top:8px"><input id="sim" type="number" inputmode="decimal" step="any" placeholder="Tasa final (Bs)"><button id="sm">Simular</button></div><div id="simres" style="margin-top:6px"></div></details>
@@ -130,10 +130,10 @@ let D={};try{D=JSON.parse(localStorage.getItem('bancave'))||{}}catch(e){}
 D=Object.assign({cap:1500,dpw:5,ops:[],gas:[]},D);
 const mig=()=>D.ops.forEach(o=>{if(/^Banco de Venezuela/.test(o.rt||''))o.rt='Banco de Venezuela (débito banco) → B Pay';else if(/^Banco Provincial/.test(o.rt||''))o.rt='Banco Provincial → G Pay (anclado a B Pay)'});mig();
 const save=()=>{try{localStorage.setItem('bancave',JSON.stringify(D))}catch(e){alert('No se pudo guardar en este navegador')}};
-const BK={'BDV':2.5,'Mercantil':1.5,'BBVA Provincial':1.5,'Banesco':1.5,'Bancamiga':1.5,'BNC':1.5,'BDT':1.5,'Otro banco':0};
+const BK={'BDV':2.5,'Mercantil':0,'BBVA Provincial':1.5,'Banesco':1.5,'Bancamiga':1.5,'BNC':1.5,'BDT':1.5,'Otro banco':0};
 const RUT={'Binance':{pg:0,fx:1},'B Pay → Binance':{pg:4.1,fx:1},'G Pay → Binance':{pg:4.1,fx:1},'Zinli → Binance':{pg:0,fx:1.03},'Zinli':{pg:0,fx:1.03},'Wally':{pg:0,fx:1},'Creska':{pg:0,fx:1},'Kontigo':{pg:0,fx:1},'Personalizada':{pg:0,fx:1}};
 const P2P=new Set(['Binance','Zinli → Binance','Zinli']);
-const BRUT={'BDV':'B Pay → Binance','BBVA Provincial':'G Pay → Binance','Mercantil':'G Pay → Binance'};
+const BRUT={'BDV':'B Pay → Binance','BBVA Provincial':'G Pay → Binance','Mercantil':'Zinli → Binance'};
 const W={step:1,mode:'ya',bank:'BDV',route:'B Pay → Binance'};
 const SV=b=>`<svg viewBox="0 0 40 40" aria-hidden="true">${b}</svg>`,TX=(c,t)=>`<rect width="40" height="40" rx="9" fill="${c}"/><text x="20" y="25" font-size="13" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">${t}</text>`;
 const BANKS=[
@@ -302,16 +302,22 @@ function bst(fail){$('bst').textContent=fail?'No se pudo actualizar (bloqueo o s
 function applyBcv(){const v=bcvCalc();if(v&&!editId)$('rc').value=+v.toFixed(4);D.bcv=g('bcv');D.ipct=g('ipct');save();showCalc()}
 $('bcv').addEventListener('input',()=>{D.bcvAt=new Date().toISOString();D.bcvSrc='ingresada por ti';D.bcvMode='manual';applyBcv();bst()});
 $('ipct').addEventListener('input',applyBcv);
-async function get(u,json){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return json?await r.json():await r.text()}finally{clearTimeout(t)}}
+async function get(u,json,ms=9000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return json?await r.json():await r.text()}finally{clearTimeout(t)}}
 const num=t=>parseFloat(String(t).trim().replace(/\./g,'').replace(',','.'));
 const parseBcv=h=>{const d=new DOMParser().parseFromString(h,'text/html'),e=d.querySelector('#dolar strong');if(e)return num(e.textContent);
  const m=(d.body?d.body.textContent:'').replace(/\s+/g,' ').match(/USD[^0-9]{0,60}(\d{1,3}(?:\.\d{3})*,\d{2,8})/);return m?num(m[1]):NaN};
 async function refreshBcv(auto){$('bst').textContent='Consultando…';
- const U='https://www.bcv.org.ve/tasas-informativas-sistema-bancario',H='https://www.bcv.org.ve/',px=u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u);
- const src=[['BCV · tasas informativas',()=>get(U).then(parseBcv)],['BCV · inicio',()=>get(H).then(parseBcv)],
-  ['BCV · tasas informativas (proxy)',()=>get(px(U)).then(parseBcv)],['BCV · inicio (proxy)',()=>get(px(H)).then(parseBcv)],
-  ['DolarAPI (espejo del BCV)',()=>get('https://ve.dolarapi.com/v1/dolares/oficial',1).then(j=>+j.promedio)]];
- for(const[n,fn]of src){try{const v=await fn();if(v>0&&isFinite(v)){$('bcv').value=v;D.bcvAt=new Date().toISOString();D.bcvSrc=n;D.bcvMode=auto?'automática':'manual (botón)';applyBcv();bst();return}}catch(e){}}
+ const ok=(n,v)=>{if(!(v>0&&isFinite(v)))throw new Error(n);return{n,v}};
+ const U='https://www.bcv.org.ve/tasas-informativas-sistema-bancario',H='https://www.bcv.org.ve/';
+ const fast=[
+  ()=>get('https://ve.dolarapi.com/v1/dolares/oficial',1,6000).then(j=>ok('DolarAPI (espejo del BCV)',+j.promedio)),
+  ()=>get('https://pydolarve.org/api/v1/dollar?page=bcv',1,6000).then(j=>ok('PyDolarVE (BCV)',+j.monitors.usd.price)),
+  ()=>get('https://api.allorigins.win/get?url=https%3A%2F%2Fwww.bcv.org.ve%2F',1,6000).then(j=>ok('BCV · inicio (AllOrigins)',parseBcv(j.contents))),
+  ()=>get('https://corsproxy.io/?'+U,0,6000).then(h=>ok('BCV · tasas informativas (corsproxy)',parseBcv(h)))];
+ let r=null;
+ try{r=await Promise.any(fast.map(fn=>fn()))}catch(e){}
+ if(!r)for(const[n,u]of[['BCV · tasas informativas',U],['BCV · inicio',H]]){try{r=ok(n,parseBcv(await get(u,0,6000)));break}catch(e){}}
+ if(r){$('bcv').value=r.v;D.bcvAt=new Date().toISOString();D.bcvSrc=r.n;D.bcvMode=auto?'automática':'manual (botón)';applyBcv();bst();return}
  bst(true)}
 $('bb').onclick=()=>refreshBcv(false);
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{$('fx').value=b.dataset.v;showCalc()});
