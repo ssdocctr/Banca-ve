@@ -310,14 +310,17 @@ const parseBcv=h=>{const d=new DOMParser().parseFromString(h,'text/html'),e=d.qu
  const m=(d.body?d.body.textContent:'').replace(/\s+/g,' ').match(/USD[^0-9]{0,60}(\d{1,3}(?:\.\d{3})*,\d{2,8})/);return m?num(m[1]):NaN};
 async function refreshBcv(auto){$('bst').textContent='Consultando…';
  const valid=v=>isFinite(v)&&v>10&&v<100000;
- const J=(n,u,fn)=>[n,async()=>fn(await get(u,1,10000))],T=(n,u)=>[n,async()=>parseBcv(await get(u,0,10000))];
- const src=[
-  J('DolarAPI (espejo del BCV)','https://ve.dolarapi.com/v1/dolares/oficial',j=>+(j.promedio||j.venta)),
+ const ok=(n,v)=>{if(!valid(v))throw new Error(n);return{n,v}};
+ const T=(n,u)=>get(u,0,4500).then(h=>ok(n,parseBcv(h))),J=(n,u,fn)=>get(u,1,3500).then(j=>ok(n,fn(j)));
+ let r=null;
+ // 1) Página oficial del BCV (la más reciente) por dos proxies en paralelo
+ try{r=await Promise.any([T('BCV oficial (CodeTabs)','https://api.codetabs.com/v1/proxy?quest=https://www.bcv.org.ve/'),
+  T('BCV oficial (AllOrigins)','https://api.allorigins.win/raw?url=https%3A%2F%2Fwww.bcv.org.ve%2F')])}catch(e){}
+ // 2) Respaldo: APIs JSON en paralelo
+ if(!r)try{r=await Promise.any([J('PyDolarVE (BCV)','https://pydolarve.org/api/v1/dollar?page=bcv',j=>+j.monitors.usd.price),
   J('BCV API (rafnixg)','https://bcv-api.rafnixg.dev/rates/',j=>+j.dollar),
-  J('PyDolarVE (BCV)','https://pydolarve.org/api/v1/dollar?page=bcv',j=>+j.monitors.usd.price),
-  T('BCV vía CodeTabs','https://api.codetabs.com/v1/proxy?quest=https://www.bcv.org.ve/'),
-  T('BCV vía AllOrigins','https://api.allorigins.win/raw?url=https%3A%2F%2Fwww.bcv.org.ve%2F')];
- for(const[n,fn]of src){try{const v=await fn();if(valid(v)){$('bcv').value=v;D.bcvAt=new Date().toISOString();D.bcvSrc=n;D.bcvMode=auto?'automática':'manual (botón)';applyBcv();bst();return}}catch(e){}}
+  J('DolarAPI (espejo del BCV)','https://ve.dolarapi.com/v1/dolares/oficial',j=>+(j.promedio||j.venta))])}catch(e){}
+ if(r){$('bcv').value=r.v;D.bcvAt=new Date().toISOString();D.bcvSrc=r.n;D.bcvMode=auto?'automática':'manual (botón)';applyBcv();bst();return}
  bst(true)}
 $('bb').onclick=()=>refreshBcv(false);
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{$('fx').value=b.dataset.v;showCalc()});
