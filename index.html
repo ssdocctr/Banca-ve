@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e1522">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f1115">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Banca VE"><title>Banca VE</title>
 <style>
-:root{--bg:#0e1522;--card:#152033;--in:#101a2b;--line:#27364d;--tx:#d9e2ef;--mu:#8b9db5;--ok:#6fd3a8;--bad:#ef8f8f;--warn:#e6c26a}
+:root{--bg:#0f1115;--card:#171b22;--in:#12151b;--line:#2a303c;--tx:#e4e8ee;--mu:#9099a8;--ok:#f97316;--okh:#ea580c;--bad:#ef8f8f;--warn:#e6c26a}
 *{box-sizing:border-box}body{margin:0;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif;padding-bottom:70px}
 .wrap{max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 12px}h1{font-size:18px;margin:6px 0 12px}h2{font-size:14px;color:var(--mu);margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em}
 section{display:none}section.on{display:block}
@@ -11,25 +11,27 @@ section{display:none}section.on{display:block}
 label{display:block;color:var(--mu);font-size:12px;margin:8px 0 4px}
 input,select,button{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:13px;min-height:48px;font-size:16px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-button{background:var(--ok);color:#04130d;font-weight:700;border:0;cursor:pointer}button.s{background:#1d2b40;color:var(--tx);border:1px solid var(--line)}button.r{background:#3a1d1d;color:#fecaca}
+button{background:var(--ok);color:#140902;font-weight:700;border:0;cursor:pointer}button.s{background:#222733;color:var(--tx);border:1px solid var(--line)}button.r{background:#3a1d1d;color:#fecaca}
 button.sm{width:auto;padding:6px 10px;font-size:13px}
 .r2{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.r2:last-child{border:0}
 .r2 span:first-child{color:var(--mu)}b{font-variant-numeric:tabular-nums}.ok{color:var(--ok)}.bad{color:var(--bad)}.big{font-size:24px}.mu{color:var(--mu);font-size:12px}
 .cap{text-transform:capitalize}.op{border-top:1px solid var(--line);padding:10px 0}.op:first-of-type{border:0}.act{display:flex;gap:6px;margin-top:6px}
 .kg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kc{background:var(--in);border:1px solid var(--line);border-radius:12px;padding:10px}.kc .k{color:var(--mu);font-size:12px}.kc .v{font-size:18px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}.kc .d{color:var(--mu);font-size:11px;margin-top:3px}
-.bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bc{display:flex;gap:10px;align-items:center;background:var(--in);color:var(--tx);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:left;font-weight:400;cursor:pointer;width:100%}.bc.on{border-color:var(--ok);background:#173047}.bc svg{width:38px;height:38px;flex:none}.bc b{display:block;font-size:14px}.bc span{font-size:11px;color:var(--mu);line-height:1.25;display:block}
-.bcvc{border:2px solid var(--ok);background:#173047}.bigin{font-size:36px;font-weight:700;text-align:center;padding:14px 8px;color:var(--ok);background:var(--bg)}.midin{font-size:20px;font-weight:700;text-align:center;color:var(--tx)}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bc{display:flex;gap:10px;align-items:center;background:var(--in);color:var(--tx);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:left;font-weight:400;cursor:pointer;width:100%}.bc.on{border-color:var(--ok);background:#2a1a10}.bc svg{width:38px;height:38px;flex:none}.bc b{display:block;font-size:14px}.bc span{font-size:11px;color:var(--mu);line-height:1.25;display:block}
+.bcvc{border:2px solid var(--ok);background:#2a1a10}.bigin{font-size:36px;font-weight:700;text-align:center;padding:14px 8px;color:var(--ok);background:var(--bg)}.midin{font-size:20px;font-weight:700;text-align:center;color:var(--tx)}
 .stp{display:flex;gap:8px;align-items:stretch}.stp input{flex:1;min-width:0;text-align:center;font-size:22px;font-weight:700;-moz-appearance:textfield}.stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.stp button{width:56px;padding:0;flex:none;font-size:26px;line-height:1}
-.step{display:none}.step.on{display:block}.step>button{margin-top:8px}.pills{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 8px;font-size:12px;color:var(--mu)}.pills i{font-style:normal}.pills span{padding:6px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}.pills span.on{background:var(--ok);border-color:var(--ok);color:#0d1a14;font-weight:700}
-.tog{display:flex;gap:6px;margin-bottom:8px}.tog button{background:#1d2b40;color:var(--tx)}.tog button.on{background:var(--ok);color:#0d1a14}
+.step{display:none}.step.on{display:block}.step>button{margin-top:8px}.pills{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 8px;font-size:12px;color:var(--mu)}.pills i{font-style:normal}.pills span{padding:6px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}.pills span.on{background:var(--ok);border-color:var(--ok);color:#140902;font-weight:700}
+.tog{display:flex;gap:6px;margin-bottom:8px}.tog button{background:#222733;color:var(--tx)}.tog button.on{background:var(--ok);color:#140902}
 .hero{text-align:center;border:2px solid var(--line)}.hv{font-size:38px;font-weight:700;margin:4px 0}.pill2{display:inline-block;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--in)}.warn{color:var(--warn)}
 body{font-variant-numeric:tabular-nums}
 nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav button span{font-size:12px}
 details.card summary{cursor:pointer;font-weight:600;color:var(--mu);padding:6px 0;min-height:36px}details.card[open] summary{color:var(--tx)}
-.chips{display:flex;gap:6px}.chips button{flex:1;width:auto;padding:8px 4px;min-height:42px;background:#1d2b40;color:var(--tx);font-size:15px}
+.chips{display:flex;gap:6px}.chips button{flex:1;width:auto;padding:8px 4px;min-height:42px;background:#222733;color:var(--tx);font-size:15px}
+.wrap button:not(.s):not(.r):not(.bc):hover,.wrap button:not(.s):not(.r):not(.bc):active{background:var(--okh)}
+.bc.on,.bcvc{border-color:#f97316}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;background:none;color:var(--mu);border-radius:0;padding:10px 4px}nav button.on{color:var(--ok)}
-.seg{display:flex;gap:6px;margin-bottom:8px}.seg button{background:#1d2b40;color:var(--tx)}.seg button.on{background:var(--ok);color:#04130d}
+.seg{display:flex;gap:6px;margin-bottom:8px}.seg button{background:#222733;color:var(--tx)}.seg button.on{background:var(--ok);color:#140902}
 </style></head><body><div class="wrap">
 <h1>Banca VE</h1>
 
@@ -128,7 +130,7 @@ const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,lt
 const lbl=d=>`${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 let D={};try{D=JSON.parse(localStorage.getItem('bancave'))||{}}catch(e){}
 D=Object.assign({cap:1500,dpw:5,ops:[],gas:[]},D);
-const mig=()=>D.ops.forEach(o=>{if(/^Banco de Venezuela/.test(o.rt||''))o.rt='Banco de Venezuela (débito banco) → B Pay';else if(/^Banco Provincial/.test(o.rt||''))o.rt='Banco Provincial → G Pay (anclado a B Pay)'});mig();
+const mig=()=>D.ops.forEach(o=>{if(o.pg===4.29)o.pg=4.1;if(/^Banco de Venezuela/.test(o.rt||''))o.rt='Banco de Venezuela (débito banco) → B Pay';else if(/^Banco Provincial/.test(o.rt||''))o.rt='Banco Provincial → G Pay (anclado a B Pay)'});mig();
 const save=()=>{try{localStorage.setItem('bancave',JSON.stringify(D))}catch(e){alert('No se pudo guardar en este navegador')}};
 const BK={'BDV':2.5,'Mercantil':0,'BBVA Provincial':1.5,'Banesco':1.5,'Bancamiga':1.5,'BNC':1.5,'BDT':1.5,'Otro banco':0};
 const RUT={'Binance':{pg:0,fx:1},'B Pay → Binance':{pg:4.1,fx:1},'G Pay → Binance':{pg:4.1,fx:1},'Zinli → Binance':{pg:0,fx:1.03},'Zinli':{pg:0,fx:1.03},'Wally':{pg:0,fx:1},'Creska':{pg:0,fx:1},'Kontigo':{pg:0,fx:1},'Personalizada':{pg:0,fx:1}};
@@ -150,7 +152,7 @@ const DM='<path d="M33 2.5l4.5 4.5-4.5 4.5-4.5-4.5z" fill="#f0b90b"/>';
 const RIC={'Binance':SV('<rect width="40" height="40" rx="9" fill="#2b2410"/><path d="M20 6l4 4-4 4-4-4zM10 16l4 4-4 4-4-4zM30 16l4 4-4 4-4-4zM20 26l4 4-4 4-4-4zM20 16l4 4-4 4-4-4z" fill="#f0b90b"/>'),
  'B Pay → Binance':SV(TX('#1d4ed8','B')+DM),'G Pay → Binance':SV(TX('#0f766e','G')+DM),'Zinli → Binance':SV(TX('#6d28d9','Z')+DM),
  'Zinli':SV(TX('#6d28d9','Z')),'Wally':SV(TX('#ea580c','W')),'Creska':SV(TX('#db2777','C')),'Kontigo':SV(TX('#16a34a','K')),
- 'Personalizada':SV('<rect width="40" height="40" rx="9" fill="#374151"/><path d="M10 13h20M10 20h20M10 27h20" stroke="#e5e7eb" stroke-width="2.4"/><circle cx="15" cy="13" r="3" fill="#6fd3a8"/><circle cx="26" cy="20" r="3" fill="#6fd3a8"/><circle cx="18" cy="27" r="3" fill="#6fd3a8"/>')};
+ 'Personalizada':SV('<rect width="40" height="40" rx="9" fill="#374151"/><path d="M10 13h20M10 20h20M10 27h20" stroke="#e5e7eb" stroke-width="2.4"/><circle cx="15" cy="13" r="3" fill="#f97316"/><circle cx="26" cy="20" r="3" fill="#f97316"/><circle cx="18" cy="27" r="3" fill="#f97316"/>')};
 $('rts').innerHTML=Object.keys(RUT).map(k=>`<button type="button" class="bc" data-k="${k}">${RIC[k]}<div><b>${k}</b><span>${RUT[k].pg}% · factor ${RUT[k].fx}</span></div></button>`).join('');
 function mark(){document.querySelectorAll('#bks .bc').forEach(b=>b.classList.toggle('on',b.dataset.k===W.bank));document.querySelectorAll('#rts .bc').forEach(b=>b.classList.toggle('on',b.dataset.k===W.route))}
 function p2pUI(){const p=P2P.has(W.route);$('p2pbox').style.display=p?'':'none';$('lfx').textContent=p?'Tasa P2P actual (÷)':'Factor (÷)'}
@@ -163,9 +165,9 @@ const g=id=>+$(id).value||0;
 const totG=()=>D.ops.reduce((s,o)=>s+o.gu,0),totE=()=>D.gas.reduce((s,x)=>s+x.m,0);
 // ---------- Cálculo
 function calc(ov){
- const rv=ov||g('rv'),rc=g('rc'),com=g('com'),bk=g('bk'),pg=g('pg'),dep=g('dep'),fx=g('fx')||1,rnd=g('rnd')||1;
- const ratio=(1-bk/100)*(1-pg/100)*(1-dep/100)/fx,uc=W.mode=='rec'?(ratio>0?g('uc')/ratio:0):g('uc');
- const dB=uc*bk/100,dP=(uc-dB)*pg/100,dD=(uc-dB-dP)*dep/100,net=uc-dB-dP-dD,rec=net/fx,mx=uc*(1-bk/100),seg=Math.floor(mx/rnd+1e-9)*rnd;
+ const rv=ov||g('rv'),rc=g('rc'),com=g('com'),bk=g('bk'),pg=g('pg'),adj=Math.abs(g('pg')-4.1)<1e-9,dep=g('dep'),fx=g('fx')||1,rnd=g('rnd')||1;
+ const ratio=(1-bk/100)*(adj?0.95707:1-pg/100)*(1-dep/100)/fx,uc=W.mode=='rec'?(ratio>0?g('uc')/ratio:0):g('uc');
+ const dB=uc*bk/100,dP=(uc-dB)*(adj?1-0.95707:pg/100),dD=(uc-dB-dP)*dep/100,net=uc-dB-dP-dD,rec=net/fx,mx=uc*(1-bk/100),seg=Math.floor(mx/rnd+1e-9)*rnd;
  const ing=rec*rv,cb=uc*rc,cc=cb*com/100,costo=cb+cc,uv=rv>0?costo/rv:0,sob=ing-costo,gu=rv>0?sob/rv:0;
  return{bank:W.bank,route:W.route,rt:W.bank+' → '+W.route,dtp:P2P.has(W.route)?$('sal').value:'FIAT',fx,rnd,seg,mx,net,uv,rv,uc,rc,com,bk,pg,dep,pmn:g('pmn'),pmt:g('pmt'),cb,cc,costo,ing,sob,dB,dP,dD,rec,gu,gb:gu*rv,rent:costo?sob/costo*100:0};
 }
@@ -298,26 +300,24 @@ function tab(n){document.querySelectorAll('nav button').forEach(b=>b.classList.t
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(+b.dataset.t));
 const bcvCalc=()=>{const v=g('bcv')*(1+g('ipct')/100);$('tint').value=v?v.toFixed(4):'';return v};
 const fdt=()=>D.bcvAt?new Date(D.bcvAt).toLocaleString('es-VE'):'';
-function bst(fail){$('bst').textContent=fail?'No se pudo actualizar (bloqueo o sin conexión). Se conserva la última tasa guardada'+(D.bcv?': '+f(D.bcv,4)+' · '+fdt():'')+'. Puedes editarla a mano.':D.bcvAt?'Última tasa válida · '+D.bcvMode+' · '+D.bcvSrc+' · '+fdt():'Sin tasa guardada. Escríbela a mano: el % se suma solo.'}
+function bst(fail){$('bst').textContent=fail?'No se pudo actualizar la tasa'+(location.protocol==='file:'?': la página está abierta como archivo local y el navegador bloquea las consultas. Ábrela desde un servidor/HTTPS o en un navegador compatible':' (sin conexión o fuentes caídas)')+'. Se conserva la última tasa válida'+(D.bcv?': '+f(D.bcv,4)+' · '+fdt():'')+'. Puedes escribirla a mano.':D.bcvAt?'Última tasa válida · '+D.bcvMode+' · '+D.bcvSrc+' · '+fdt():'Sin tasa guardada. Escríbela a mano: el % se suma solo.'}
 function applyBcv(){const v=bcvCalc();if(v&&!editId)$('rc').value=+v.toFixed(4);D.bcv=g('bcv');D.ipct=g('ipct');save();showCalc()}
 $('bcv').addEventListener('input',()=>{D.bcvAt=new Date().toISOString();D.bcvSrc='ingresada por ti';D.bcvMode='manual';applyBcv();bst()});
 $('ipct').addEventListener('input',applyBcv);
-async function get(u,json,ms=9000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return json?await r.json():await r.text()}finally{clearTimeout(t)}}
+async function get(u,json,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return json?await r.json():await r.text()}finally{clearTimeout(t)}}
 const num=t=>parseFloat(String(t).trim().replace(/\./g,'').replace(',','.'));
 const parseBcv=h=>{const d=new DOMParser().parseFromString(h,'text/html'),e=d.querySelector('#dolar strong');if(e)return num(e.textContent);
  const m=(d.body?d.body.textContent:'').replace(/\s+/g,' ').match(/USD[^0-9]{0,60}(\d{1,3}(?:\.\d{3})*,\d{2,8})/);return m?num(m[1]):NaN};
 async function refreshBcv(auto){$('bst').textContent='Consultando…';
- const ok=(n,v)=>{if(!(v>0&&isFinite(v)))throw new Error(n);return{n,v}};
- const U='https://www.bcv.org.ve/tasas-informativas-sistema-bancario',H='https://www.bcv.org.ve/';
- const fast=[
-  ()=>get('https://ve.dolarapi.com/v1/dolares/oficial',1,6000).then(j=>ok('DolarAPI (espejo del BCV)',+j.promedio)),
-  ()=>get('https://pydolarve.org/api/v1/dollar?page=bcv',1,6000).then(j=>ok('PyDolarVE (BCV)',+j.monitors.usd.price)),
-  ()=>get('https://api.allorigins.win/get?url=https%3A%2F%2Fwww.bcv.org.ve%2F',1,6000).then(j=>ok('BCV · inicio (AllOrigins)',parseBcv(j.contents))),
-  ()=>get('https://corsproxy.io/?'+U,0,6000).then(h=>ok('BCV · tasas informativas (corsproxy)',parseBcv(h)))];
- let r=null;
- try{r=await Promise.any(fast.map(fn=>fn()))}catch(e){}
- if(!r)for(const[n,u]of[['BCV · tasas informativas',U],['BCV · inicio',H]]){try{r=ok(n,parseBcv(await get(u,0,6000)));break}catch(e){}}
- if(r){$('bcv').value=r.v;D.bcvAt=new Date().toISOString();D.bcvSrc=r.n;D.bcvMode=auto?'automática':'manual (botón)';applyBcv();bst();return}
+ const valid=v=>isFinite(v)&&v>10&&v<100000;
+ const J=(n,u,fn)=>[n,async()=>fn(await get(u,1,10000))],T=(n,u)=>[n,async()=>parseBcv(await get(u,0,10000))];
+ const src=[
+  J('DolarAPI (espejo del BCV)','https://ve.dolarapi.com/v1/dolares/oficial',j=>+(j.promedio||j.venta)),
+  J('BCV API (rafnixg)','https://bcv-api.rafnixg.dev/rates/',j=>+j.dollar),
+  J('PyDolarVE (BCV)','https://pydolarve.org/api/v1/dollar?page=bcv',j=>+j.monitors.usd.price),
+  T('BCV vía CodeTabs','https://api.codetabs.com/v1/proxy?quest=https://www.bcv.org.ve/'),
+  T('BCV vía AllOrigins','https://api.allorigins.win/raw?url=https%3A%2F%2Fwww.bcv.org.ve%2F')];
+ for(const[n,fn]of src){try{const v=await fn();if(valid(v)){$('bcv').value=v;D.bcvAt=new Date().toISOString();D.bcvSrc=n;D.bcvMode=auto?'automática':'manual (botón)';applyBcv();bst();return}}catch(e){}}
  bst(true)}
 $('bb').onclick=()=>refreshBcv(false);
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{$('fx').value=b.dataset.v;showCalc()});
@@ -331,9 +331,9 @@ $('p2pq').onclick=async()=>{$('p2pst').textContent='Consultando…';const c=new 
 $('p2puse').onclick=()=>{if(!D.p2pRef){alert('Primero consulta la referencia');return}$('rv').value=D.p2pRef;showCalc()};
 function init(){$('cap').value=D.cap;$('dpw').value=D.dpw;$('ref').value=dkey(new Date());$('gd').value=dkey(new Date());resetForm();$('bcv').value=D.bcv||'';$('ipct').value=D.ipct??0.5;pickBank(W.bank,true);const v=bcvCalc();if(v)$('rc').value=+v.toFixed(4);bst();p2pStatus();go(1);view();gastos()}
 init();refreshBcv(true);
-(()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#0b0f14';x.fillRect(0,0,180,180);
- x.fillStyle='#34d399';x.font='bold 110px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('$',90,98);
+(()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#0f1115';x.fillRect(0,0,180,180);
+ x.fillStyle='#f97316';x.font='bold 110px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('$',90,98);
  const u=c.toDataURL('image/png'),a=document.createElement('link');a.rel='apple-touch-icon';a.href=u;document.head.appendChild(a);
  const m=document.createElement('link');m.rel='manifest';m.href=URL.createObjectURL(new Blob([JSON.stringify({name:'Banca VE',short_name:'Banca VE',display:'standalone',
- background_color:'#0b0f14',theme_color:'#0b0f14',start_url:location.href.split('#')[0],icons:[{src:u,sizes:'180x180',type:'image/png'}]})],{type:'application/manifest+json'}));document.head.appendChild(m)})();
+ background_color:'#0f1115',theme_color:'#0f1115',start_url:location.href.split('#')[0],icons:[{src:u,sizes:'180x180',type:'image/png'}]})],{type:'application/manifest+json'}));document.head.appendChild(m)})();
 </script></body></html>
