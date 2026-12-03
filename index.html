@@ -60,6 +60,8 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-si
  <label style="margin-top:14px">Ruta de los fondos</label><div class="bk" id="rts"></div>
  <div class="g2"><div><label>Comisión de la ruta %</label><input id="pg" type="number" inputmode="decimal" step="any" value="4.1"></div>
  <div><label id="lfx">Factor (÷)</label><input id="fx" type="number" inputmode="decimal" step="any" value="1"></div></div>
+ <div class="g2"><div><label>Redondeo del saldo en cada paso</label><select id="rdm"><option value="n">Sin redondeo</option><option value="r">Redondear a 2 decimales</option><option value="t">Truncar a 2 decimales</option></select></div>
+ <div><label>Ajuste fino al destino (USDT)</label><input id="adjf" type="number" inputmode="decimal" step="any" value="0"></div></div>
  <div id="p2pbox" style="display:none;margin-top:8px"><label>Salida / depósito en Binance</label>
   <select id="sal"><option>FIAT</option><option>Cripto</option><option>P2P</option><option>ACH + P2P</option></select>
   <label>Valores rápidos de la tasa P2P (÷)</label>
@@ -130,7 +132,7 @@ const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,lt
 const lbl=d=>`${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 let D={};try{D=JSON.parse(localStorage.getItem('bancave'))||{}}catch(e){}
 D=Object.assign({cap:1500,dpw:5,ops:[],gas:[]},D);
-const mig=()=>D.ops.forEach(o=>{if(o.pg===4.29)o.pg=4.1;if(/^Banco de Venezuela/.test(o.rt||''))o.rt='Banco de Venezuela (débito banco) → B Pay';else if(/^Banco Provincial/.test(o.rt||''))o.rt='Banco Provincial → G Pay (anclado a B Pay)'});mig();
+const mig=()=>D.ops.forEach(o=>{if(/^Banco de Venezuela/.test(o.rt||''))o.rt='Banco de Venezuela (débito banco) → B Pay';else if(/^Banco Provincial/.test(o.rt||''))o.rt='Banco Provincial → G Pay (anclado a B Pay)'});mig();
 const save=()=>{try{localStorage.setItem('bancave',JSON.stringify(D))}catch(e){alert('No se pudo guardar en este navegador')}};
 const BK={'BDV':2.5,'Mercantil':0,'BBVA Provincial':1.5,'Banesco':1.5,'Bancamiga':1.5,'BNC':1.5,'BDT':1.5,'Otro banco':0};
 const RUT={'Binance':{pg:0,fx:1},'B Pay → Binance':{pg:4.1,fx:1},'G Pay → Binance':{pg:4.1,fx:1},'Zinli → Binance':{pg:0,fx:1.03},'Zinli':{pg:0,fx:1.03},'Wally':{pg:0,fx:1},'Creska':{pg:0,fx:1},'Kontigo':{pg:0,fx:1},'Personalizada':{pg:0,fx:1}};
@@ -165,11 +167,11 @@ const g=id=>+$(id).value||0;
 const totG=()=>D.ops.reduce((s,o)=>s+o.gu,0),totE=()=>D.gas.reduce((s,x)=>s+x.m,0);
 // ---------- Cálculo
 function calc(ov){
- const rv=ov||g('rv'),rc=g('rc'),com=g('com'),bk=g('bk'),pg=g('pg'),adj=Math.abs(g('pg')-4.1)<1e-9,dep=g('dep'),fx=g('fx')||1,rnd=g('rnd')||1;
- const ratio=(1-bk/100)*(adj?0.95707:1-pg/100)*(1-dep/100)/fx,uc=W.mode=='rec'?(ratio>0?g('uc')/ratio:0):g('uc');
- const dB=uc*bk/100,dP=(uc-dB)*(adj?1-0.95707:pg/100),dD=(uc-dB-dP)*dep/100,net=uc-dB-dP-dD,rec=net/fx,mx=uc*(1-bk/100),seg=Math.floor(mx/rnd+1e-9)*rnd;
+ const rv=ov||g('rv'),rc=g('rc'),com=g('com'),bk=g('bk'),pg=g('pg'),dep=g('dep'),fx=g('fx')||1,rnd=g('rnd')||1,af=g('adjf'),rdm=$('rdm').value,Rn=x=>rdm=='r'?Math.round((x+Number.EPSILON)*100)/100:rdm=='t'?Math.floor(x*100+1e-7)/100:x;
+ const ratio=(1-bk/100)*(1-pg/100)*(1-dep/100)/fx,uc=W.mode=='rec'?(ratio>0?(g('uc')-af)/ratio:0):g('uc');
+ const s1=Rn(uc-uc*bk/100),dB=uc-s1,s2=Rn(s1*(1-pg/100)),dP=s1-s2,s3=Rn(s2*(1-dep/100)),dD=s2-s3,net=s3,rec=Rn(net/fx)+af,mx=uc*(1-bk/100),seg=Math.floor(mx/rnd+1e-9)*rnd;
  const ing=rec*rv,cb=uc*rc,cc=cb*com/100,costo=cb+cc,uv=rv>0?costo/rv:0,sob=ing-costo,gu=rv>0?sob/rv:0;
- return{bank:W.bank,route:W.route,rt:W.bank+' → '+W.route,dtp:P2P.has(W.route)?$('sal').value:'FIAT',fx,rnd,seg,mx,net,uv,rv,uc,rc,com,bk,pg,dep,pmn:g('pmn'),pmt:g('pmt'),cb,cc,costo,ing,sob,dB,dP,dD,rec,gu,gb:gu*rv,rent:costo?sob/costo*100:0};
+ return{rdm,adjf:af,bank:W.bank,route:W.route,rt:W.bank+' → '+W.route,dtp:P2P.has(W.route)?$('sal').value:'FIAT',fx,rnd,seg,mx,net,uv,rv,uc,rc,com,bk,pg,dep,pmn:g('pmn'),pmt:g('pmt'),cb,cc,costo,ing,sob,dB,dP,dD,rec,gu,gb:gu*rv,rent:costo?sob/costo*100:0};
 }
 function showCalc(){
  const c=calc(),k=col(c.gu),rd=c.rnd%1?2:0,r=(a,b,cl='')=>`<div class="r2"><span>${a}</span><b class="${cl}">${b}</b></div>`,
@@ -192,7 +194,7 @@ function showCalc(){
   r('Descuento del banco ('+f(c.bk)+'%)','− '+f(c.dB)+' USD')+r('Descuento de la ruta ('+f(c.pg)+'%)','− '+f(c.dP)+' USD')+
   r('Descuento depósito '+c.dtp+' ('+f(c.dep)+'%)','− '+f(c.dD)+' USD')+
   (c.fx!=1?r('Factor (÷ '+f(c.fx,3)+')','USD netos '+f(c.net)+' → '+f(c.rec)+' USDT'):'')+
-  r('USDT recibidos al destino','= '+f(c.rec)+' USDT')+r('Ingreso por vender '+f(c.rec)+' USDT','+ '+f(c.ing)+' Bs')+
+  (c.adjf?r('Ajuste fino al destino',(c.adjf>0?'+ ':'− ')+f(Math.abs(c.adjf))+' USDT'):'')+(c.rdm!='n'?r('Redondeo del saldo en cada paso',c.rdm=='r'?'a 2 decimales (redondeado)':'a 2 decimales (truncado)'):'')+r('USDT recibidos al destino','= '+f(c.rec)+' USDT')+r('Ingreso por vender '+f(c.rec)+' USDT','+ '+f(c.ing)+' Bs')+
   r('Bs sobrantes','= '+f(c.sob)+' Bs',col(c.sob))+
   `<div class="r2"><span><b>Ganancia neta</b></span><b class="${k} big">${f(c.gu)} USDT</b></div>`+r('Equivalente en Bs','= '+f(c.gb)+' Bs',k);
  capView();
@@ -208,7 +210,7 @@ $('cap').oninput=()=>{D.cap=g('cap');save();capView();gview()};
 $('md').onclick=e=>{const b=e.target.closest('button');if(!b)return;W.mode=b.dataset.m;document.querySelectorAll('#md button').forEach(x=>x.classList.toggle('on',x===b));showCalc()};
 function go(){window.scrollTo(0,0);showCalc()}
 function resetForm(){editId=null;$('ttl').textContent='Nueva operación';$('sv').textContent='Guardar operación';$('dt').value=lts(new Date());
- ['uc','rv','sim'].forEach(i=>$(i).value='');$('simres').innerHTML='';$('pmn').value=0;$('pmt').value=0;W.mode='ya';
+ ['uc','rv','sim'].forEach(i=>$(i).value='');$('simres').innerHTML='';$('pmn').value=0;$('pmt').value=0;$('adjf').value=0;W.mode='ya';
  document.querySelectorAll('#md button').forEach(x=>x.classList.toggle('on',x.dataset.m=='ya'))}
 $('sv').onclick=()=>{
  const c=calc();if(!c.uc||!(c.rv>0)){alert('Ingresa los USD comprados y la tasa de venta');return}
@@ -228,7 +230,7 @@ function edit(id){
  const o=D.ops.find(x=>x.id===id);if(!o)return;editId=id;W.mode='ya';
  document.querySelectorAll('#md button').forEach(x=>x.classList.toggle('on',x.dataset.m=='ya'));
  if(o.bank&&BK[o.bank]!==undefined)W.bank=o.bank;if(o.route&&RUT[o.route])W.route=o.route;
- ['rv','uc','rc','com','bk','pg','dep','fx','rnd','pmn','pmt'].forEach(k=>{if(o[k]!=null)$(k).value=o[k]});
+ $('adjf').value=0;$('rdm').value=o.rdm||'n';['rv','uc','rc','com','bk','pg','dep','fx','rnd','pmn','pmt','adjf'].forEach(k=>{if(o[k]!=null)$(k).value=o[k]});
  if(o.dtp&&[...$('sal').options].some(x=>x.value===o.dtp))$('sal').value=o.dtp;
  $('dt').value=lts(new Date(o.ts));$('ttl').textContent='Editando operación';$('sv').textContent='Actualizar operación';
  pickRoute(W.route,false);tab(0);go(1);
@@ -313,13 +315,18 @@ async function refreshBcv(auto){$('bst').textContent='Consultando…';
  const ok=(n,v)=>{if(!valid(v))throw new Error(n);return{n,v}};
  const T=(n,u)=>get(u,0,4500).then(h=>ok(n,parseBcv(h))),J=(n,u,fn)=>get(u,1,3500).then(j=>ok(n,fn(j)));
  let r=null;
+ // 0) tasa.json del repositorio (misma carpeta que esta página; la actualiza el workflow cada 30 min). Solo si es reciente.
+ let tj=null;try{tj=await get('tasa.json?t='+Date.now(),1,3000)}catch(e){}
+ const tv=tj?+tj.usd:NaN,tag=tj&&tj.updatedAt?new Date(tj.updatedAt):null;
+ if(valid(tv)&&tag&&Date.now()-tag<90*60e3)r={n:'BCV oficial (tasa.json · '+tag.toLocaleString('es-VE')+')',v:tv};
  // 1) Página oficial del BCV (la más reciente) por dos proxies en paralelo
- try{r=await Promise.any([T('BCV oficial (CodeTabs)','https://api.codetabs.com/v1/proxy?quest=https://www.bcv.org.ve/'),
+ if(!r)try{r=await Promise.any([T('BCV oficial (CodeTabs)','https://api.codetabs.com/v1/proxy?quest=https://www.bcv.org.ve/'),
   T('BCV oficial (AllOrigins)','https://api.allorigins.win/raw?url=https%3A%2F%2Fwww.bcv.org.ve%2F')])}catch(e){}
  // 2) Respaldo: APIs JSON en paralelo
  if(!r)try{r=await Promise.any([J('PyDolarVE (BCV)','https://pydolarve.org/api/v1/dollar?page=bcv',j=>+j.monitors.usd.price),
   J('BCV API (rafnixg)','https://bcv-api.rafnixg.dev/rates/',j=>+j.dollar),
   J('DolarAPI (espejo del BCV)','https://ve.dolarapi.com/v1/dolares/oficial',j=>+(j.promedio||j.venta))])}catch(e){}
+ if(!r&&valid(tv))r={n:'tasa.json guardada ('+(tag?tag.toLocaleString('es-VE'):'sin fecha')+')',v:tv};
  if(r){$('bcv').value=r.v;D.bcvAt=new Date().toISOString();D.bcvSrc=r.n;D.bcvMode=auto?'automática':'manual (botón)';applyBcv();bst();return}
  bst(true)}
 $('bb').onclick=()=>refreshBcv(false);
