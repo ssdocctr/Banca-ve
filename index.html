@@ -306,7 +306,7 @@ function bst(fail){$('bst').textContent=fail?'No se pudo actualizar la tasa'+(lo
 function applyBcv(){const v=bcvCalc();if(v&&!editId)$('rc').value=+v.toFixed(4);D.bcv=g('bcv');D.ipct=g('ipct');save();showCalc()}
 $('bcv').addEventListener('input',()=>{D.bcvAt=new Date().toISOString();D.bcvSrc='ingresada por ti';D.bcvMode='manual';applyBcv();bst()});
 $('ipct').addEventListener('input',applyBcv);
-async function get(u,json,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return json?await r.json():await r.text()}finally{clearTimeout(t)}}
+async function get(u,json,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw 0;return json?await r.json():await r.text()}finally{clearTimeout(t)}}
 const num=t=>parseFloat(String(t).trim().replace(/\./g,'').replace(',','.'));
 const parseBcv=h=>{const d=new DOMParser().parseFromString(h,'text/html'),e=d.querySelector('#dolar strong');if(e)return num(e.textContent);
  const m=(d.body?d.body.textContent:'').replace(/\s+/g,' ').match(/USD[^0-9]{0,60}(\d{1,3}(?:\.\d{3})*,\d{2,8})/);return m?num(m[1]):NaN};
@@ -314,19 +314,21 @@ async function refreshBcv(auto){$('bst').textContent='Consultando…';
  const valid=v=>isFinite(v)&&v>10&&v<100000;
  const ok=(n,v)=>{if(!valid(v))throw new Error(n);return{n,v}};
  const T=(n,u)=>get(u,0,4500).then(h=>ok(n,parseBcv(h))),J=(n,u,fn)=>get(u,1,3500).then(j=>ok(n,fn(j)));
- let r=null;
- // 0) tasa.json del repositorio (misma carpeta que esta página; la actualiza el workflow cada 30 min). Solo si es reciente.
- let tj=null;try{tj=await get('tasa.json?t='+Date.now(),1,3000)}catch(e){}
- const tv=tj?+tj.usd:NaN,tag=tj&&tj.updatedAt?new Date(tj.updatedAt):null;
- if(valid(tv)&&tag&&Date.now()-tag<90*60e3)r={n:'BCV oficial (tasa.json · '+tag.toLocaleString('es-VE')+')',v:tv};
- // 1) Página oficial del BCV (la más reciente) por dos proxies en paralelo
- if(!r)try{r=await Promise.any([T('BCV oficial (CodeTabs)','https://api.codetabs.com/v1/proxy?quest=https://www.bcv.org.ve/'),
+ const RAW='https://raw.githubusercontent.com/ssdocctr/Banca-ve/main/tasa.json'; // cambia "main" si tu rama se llama distinto
+ let r=null,tj=null;
+ // 1) Página oficial del BCV (proxies en paralelo)
+ try{r=await Promise.any([T('BCV oficial (CodeTabs)','https://api.codetabs.com/v1/proxy?quest=https://www.bcv.org.ve/'),
   T('BCV oficial (AllOrigins)','https://api.allorigins.win/raw?url=https%3A%2F%2Fwww.bcv.org.ve%2F')])}catch(e){}
- // 2) Respaldo: APIs JSON en paralelo
+ // 2) tasa.json de tu repositorio (workflow), sin caché; se ignora si vino del espejo o tiene más de 48 h
+ if(!r){for(const u of [RAW+'?t='+Date.now(),'tasa.json?t='+Date.now()]){try{const j=await get(u,1,4000);if(valid(+j.usd)){tj=j;break}}catch(e){}}
+  if(tj&&tj.src!=='dolarapi'){const tag=tj.updatedAt?new Date(tj.updatedAt):null;
+   if(tag&&Date.now()-tag<48*3600e3)r={n:'tasa.json del BCV ('+(tj.valueDate?'fecha valor '+tj.valueDate+' · ':'')+tag.toLocaleString('es-VE')+')',v:+tj.usd}}}
+ // 3) APIs JSON (los espejos pueden ir atrasados, por eso van después)
  if(!r)try{r=await Promise.any([J('PyDolarVE (BCV)','https://pydolarve.org/api/v1/dollar?page=bcv',j=>+j.monitors.usd.price),
   J('BCV API (rafnixg)','https://bcv-api.rafnixg.dev/rates/',j=>+j.dollar),
   J('DolarAPI (espejo del BCV)','https://ve.dolarapi.com/v1/dolares/oficial',j=>+(j.promedio||j.venta))])}catch(e){}
- if(!r&&valid(tv))r={n:'tasa.json guardada ('+(tag?tag.toLocaleString('es-VE'):'sin fecha')+')',v:tv};
+ // 4) tasa.json aunque sea antigua
+ if(!r&&tj)r={n:'tasa.json guardada ('+(tj.updatedAt?new Date(tj.updatedAt).toLocaleString('es-VE'):'sin fecha')+')',v:+tj.usd};
  if(r){$('bcv').value=r.v;D.bcvAt=new Date().toISOString();D.bcvSrc=r.n;D.bcvMode=auto?'automática':'manual (botón)';applyBcv();bst();return}
  bst(true)}
 $('bb').onclick=()=>refreshBcv(false);
