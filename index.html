@@ -31,6 +31,8 @@ details.card summary{cursor:pointer;font-weight:600;color:var(--mu);padding:6px 
 .bc.on,.bcvc{border-color:#f97316}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}.top h1{margin:6px 0 12px}.top button{width:auto;min-height:40px;padding:8px 14px;display:flex;align-items:center;gap:6px;font-size:14px}.top svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .qm{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 28px}.qm[hidden]{display:none}.qin{max-width:760px;margin:0 auto}.qh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.qh h1{margin:0}.qh button{width:auto;min-height:40px;padding:8px 14px;font-size:14px}.qk{grid-column:1/-1}
+.qdisp{text-align:right}.qex{font-size:34px;font-weight:700;min-height:44px;word-break:break-all}.qbig{font-size:22px;font-weight:700;color:var(--ok)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.kp button{min-height:58px;font-size:22px;font-weight:600;background:#222733;color:var(--tx);border:1px solid var(--line)}.kp .op{background:#2a1a10;color:var(--ok)}.kp .eq{background:var(--ok);color:#140902;grid-row:span 2;height:100%}.kp .z{grid-column:span 2}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;background:none;color:var(--mu);border-radius:0;padding:10px 4px}nav button.on{color:var(--ok)}
 .seg{display:flex;gap:6px;margin-bottom:8px}.seg button{background:#222733;color:var(--tx)}.seg button.on{background:var(--ok);color:#140902}
@@ -126,19 +128,37 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-si
 </div>
 <nav><button class="on" data-t="0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg><span>Operación</span></button><button data-t="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button data-t="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Gastos</span></button><button data-t="3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></svg><span>Capital</span></button></nav>
 <div class="qm" id="qm" hidden><div class="qin">
- <div class="qh"><h1>Calculadora rápida</h1><button type="button" class="s" id="qclose">← Volver</button></div>
- <div class="card"><div class="tog" id="qmd"><button type="button" data-m="bs" class="on">Bs</button><button type="button" data-m="e">USD electrónicos</button><button type="button" data-m="c">USD efectivo</button></div>
-  <label id="q_lbl">Monto en bolívares (Bs)</label><input id="q_amt" class="bigin" type="number" inputmode="decimal" step="any" placeholder="0"></div>
- <div class="card"><h2>Equivalencias en tiempo real</h2><div class="kg" id="q_cards"></div></div>
- <div class="card"><h2>Tasas y porcentajes (editables)</h2>
-  <div class="g2"><div><label>Tasa BCV (Bs/USD)</label><input id="q_bcv" type="number" inputmode="decimal" step="any"></div><div><label>Intervención %</label><input id="q_ipct" type="number" inputmode="decimal" step="any"></div></div>
-  <div class="g2"><div><label>Tasa compra electrónico (Bs)</label><input id="q_tce" type="number" inputmode="decimal" step="any" placeholder="auto: BCV + %"></div><div><label>Tasa compra efectivo (Bs)</label><input id="q_tcc" type="number" inputmode="decimal" step="any" placeholder="auto: BCV"></div></div>
-  <div class="g2"><div><label>Comisión electrónico %</label><input id="q_ce" type="number" inputmode="decimal" step="any" value="0"></div><div><label>Comisión / diferencial efectivo %</label><input id="q_cc" type="number" inputmode="decimal" step="any" value="0"></div></div>
-  <div class="g2"><div><label>IGTF en taquilla %</label><input id="q_igtf" type="number" inputmode="decimal" step="any" value="3"></div><div><label>Comisión al mover %</label><input id="q_rt" type="number" inputmode="decimal" step="any" value="0"></div></div>
-  <label>Tasa de venta (Bs)</label><input id="q_rv" type="number" inputmode="decimal" step="any" placeholder="0">
-  <div class="mu" style="margin-top:6px">El IGTF se cobra en Bs a tasa BCV sobre los USD en efectivo retirados. Las tasas vacías se rellenan solas; si escribes una, se respeta.</div></div>
- <div class="card"><div id="q_des"></div></div>
- <div class="card"><h2>Ganancia neta por venta</h2><div id="q_gan"></div></div>
+ <div class="qh"><h1>Calculadora</h1><button type="button" class="s" id="qclose">← Volver</button></div>
+ <div class="g2"><div><label>Estoy ingresando</label><select id="q_in"><option value="bs">Bolívares (Bs)</option><option value="e">USD electrónicos</option><option value="c">USD efectivo</option><option value="u">USDT</option></select></div>
+ <div><label>Tasa / referencia</label><select id="q_ref"><option value="bcv">BCV · USD oficial</option><option value="c">USD efectivo (+1%)</option><option value="e">USD electrónico (+0,5%)</option><option value="u">USDT</option></select></div></div>
+
+ <div class="card qdisp" style="margin-top:10px"><div class="mu" id="q_rate"></div><div class="qex" id="q_ex">0</div><div class="qbig" id="q_big">= 0</div></div>
+ <div class="kg" id="q_cards" style="margin-bottom:12px"></div>
+
+ <div class="kp">
+  <button type="button" data-k="C" class="op">C</button><button type="button" data-k="⌫" class="op">⌫</button><button type="button" data-k="÷" class="op">÷</button><button type="button" data-k="×" class="op">×</button>
+  <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="−" class="op">−</button>
+  <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="+" class="op">+</button>
+  <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="=" class="eq">=</button>
+  <button type="button" data-k="0" class="z">0</button><button type="button" data-k=".">,</button>
+ </div>
+
+ <div class="card bcvc"><h2>Tasa BCV oficial</h2>
+  <input id="q_bcv" class="bigin" type="number" inputmode="decimal" step="any" placeholder="0,0000" aria-label="Tasa BCV oficial">
+  <div class="mu" style="text-align:center;margin-top:2px">Bs por USD</div>
+  <button type="button" id="q_bb" style="margin-top:10px">Actualizar tasa BCV</button>
+  <div class="mu" id="q_bst" style="margin-top:6px"></div></div>
+
+ <div class="card"><h2>USD en efectivo · ganancia neta</h2>
+  <div class="g2"><div><label>Tasa USDT (Bs)</label><input id="q_rs" type="number" inputmode="decimal" step="any" placeholder="0"></div>
+  <div><label>Vendí los USD en efectivo a (Bs)</label><input id="q_rc" type="number" inputmode="decimal" step="any" placeholder="0"></div></div>
+  <div id="q_res" style="margin-top:8px"></div></div>
+
+ <details class="card"><summary>Porcentajes y comisiones</summary>
+  <div class="g2"><div><label>% intervención (electrónico)</label><input id="q_pe" type="number" inputmode="decimal" step="any" value="0.5"></div><div><label>% banco (efectivo)</label><input id="q_pc" type="number" inputmode="decimal" step="any" value="1"></div></div>
+  <div class="g2"><div><label>Comisión electrónica %</label><input id="q_ce" type="number" inputmode="decimal" step="any" value="0.2"></div><div><label>Retiro en taquilla %</label><input id="q_igtf" type="number" inputmode="decimal" step="any" value="3"></div></div>
+  <div class="mu" style="margin-top:6px">El retiro se calcula sobre los USD comprados y se cobra en Bs a tasa BCV oficial.</div></details>
+
  <div class="g2"><button type="button" class="s" id="q_send">Pasar a Nueva operación</button><button type="button" id="q_reg">Registrar efectivo</button></div>
 </div></div>
 
@@ -320,15 +340,16 @@ function tab(n){document.querySelectorAll('nav button').forEach(b=>b.classList.t
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(+b.dataset.t));
 const bcvCalc=()=>{const v=g('bcv')*(1+g('ipct')/100);$('tint').value=v?v.toFixed(4):'';return v};
 const fdt=()=>D.bcvAt?new Date(D.bcvAt).toLocaleString('es-VE'):'';
-function bst(fail){$('bst').textContent=fail?'No se pudo actualizar la tasa'+(location.protocol==='file:'?': la página está abierta como archivo local y el navegador bloquea las consultas. Ábrela desde un servidor/HTTPS o en un navegador compatible':' (sin conexión o fuentes caídas)')+'. Se conserva la última tasa válida'+(D.bcv?': '+f(D.bcv,4)+' · '+fdt():'')+'. Puedes escribirla a mano.':D.bcvAt?'Última tasa válida · '+D.bcvMode+' · '+D.bcvSrc+' · '+fdt():'Sin tasa guardada. Escríbela a mano: el % se suma solo.'}
-function applyBcv(){const v=bcvCalc();if(v&&!editId)$('rc').value=+v.toFixed(4);D.bcv=g('bcv');D.ipct=g('ipct');save();showCalc()}
+function bst(fail){bst2(fail);qsync()}
+function bst2(fail){$('bst').textContent=fail?'No se pudo actualizar la tasa'+(location.protocol==='file:'?': la página está abierta como archivo local y el navegador bloquea las consultas. Ábrela desde un servidor/HTTPS o en un navegador compatible':' (sin conexión o fuentes caídas)')+'. Se conserva la última tasa válida'+(D.bcv?': '+f(D.bcv,4)+' · '+fdt():'')+'. Puedes escribirla a mano.':D.bcvAt?'Última tasa válida · '+D.bcvMode+' · '+D.bcvSrc+' · '+fdt():'Sin tasa guardada. Escríbela a mano: el % se suma solo.'}
+function applyBcv(){const v=bcvCalc();if(v&&!editId)$('rc').value=+v.toFixed(4);D.bcv=g('bcv');D.ipct=g('ipct');save();showCalc();qsync()}
 $('bcv').addEventListener('input',()=>{D.bcvAt=new Date().toISOString();D.bcvSrc='ingresada por ti';D.bcvMode='manual';applyBcv();bst()});
 $('ipct').addEventListener('input',applyBcv);
 async function get(u,json,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw 0;return json?await r.json():await r.text()}finally{clearTimeout(t)}}
 const num=t=>parseFloat(String(t).trim().replace(/\./g,'').replace(',','.'));
 const parseBcv=h=>{const d=new DOMParser().parseFromString(h,'text/html'),e=d.querySelector('#dolar strong');if(e)return num(e.textContent);
  const m=(d.body?d.body.textContent:'').replace(/\s+/g,' ').match(/USD[^0-9]{0,60}(\d{1,3}(?:\.\d{3})*,\d{2,8})/);return m?num(m[1]):NaN};
-async function refreshBcv(auto){$('bst').textContent='Consultando…';
+async function refreshBcv(auto){$('bst').textContent='Consultando…';$('q_bst').textContent='Consultando…';
  const valid=v=>isFinite(v)&&v>10&&v<100000;
  const ok=(n,v)=>{if(!valid(v))throw new Error(n);return{n,v}};
  const T=(n,u)=>get(u,0,4500).then(h=>ok(n,parseBcv(h))),J=(n,u,fn)=>get(u,1,3500).then(j=>ok(n,fn(j)));
@@ -359,42 +380,72 @@ $('p2pq').onclick=async()=>{$('p2pst').textContent='Consultando…';const c=new 
   const k=Math.floor(p.length/5),q=p.slice(k,p.length-k);D.p2pRef=+(q.reduce((a,b)=>a+b,0)/q.length).toFixed(2);D.p2pAt=new Date().toISOString();save();p2pStatus()}
  catch(e){p2pStatus(true)}finally{clearTimeout(t)}};
 $('p2puse').onclick=()=>{if(!D.p2pRef){alert('Primero consulta la referencia');return}$('rv').value=D.p2pRef;showCalc()};
-// ---------- Calculadora rápida
-const Q={mode:'bs'},qn=id=>+$(id).value||0;
+// ---------- Calculadora (estilo calculadora con teclado)
+const Q={ex:'',val:0},qn=id=>+$(id).value||0;
+const qfn=t=>{const p=t.split('.');return (+p[0]||0).toLocaleString('es-VE')+(p.length>1?','+p[1]:'')};
+const qfx=ex=>ex?ex.split(/([+−×÷])/).map(t=>/^[\d.]+$/.test(t)?qfn(t):t).join(''):'0';
+function qeval(ex){const t=ex.replace(/[+−×÷.]+$/,'');if(!t)return 0;const p=t.split(/([+−×÷])/),a=[+p[0]||0];
+ for(let i=1;i<p.length;i+=2){const o=p[i],n=+p[i+1]||0;if(o=='×')a[a.length-1]*=n;else if(o=='÷')a[a.length-1]=n?a[a.length-1]/n:0;else a.push(o=='+'?n:-n)}
+ return a.reduce((x,y)=>x+y,0)}
+function qkey(k){const last=Q.ex.slice(-1);
+ if(k=='C')Q.ex='';
+ else if(k=='⌫')Q.ex=Q.ex.slice(0,-1);
+ else if(k=='='){const v=qeval(Q.ex);Q.ex=v?String(+v.toFixed(8)):''}
+ else if('+−×÷'.includes(k)){if(Q.ex){Q.ex=('+−×÷'.includes(last)?Q.ex.slice(0,-1):Q.ex)+k}}
+ else if(k=='.'){const n=Q.ex.split(/[+−×÷]/).pop();if(!n.includes('.'))Q.ex+=n?'.':'0.'}
+ else if(Q.ex.length<26)Q.ex+=k;
+ qcalc()}
+function qsync(){const m=$('qm');if(!m)return;if($('q_bcv').value!==$('bcv').value)$('q_bcv').value=$('bcv').value;$('q_bst').textContent=$('bst').textContent;if(!m.hidden)qcalc()}
 function qopen(){const c=D.q||{};
- $('q_bcv').value=$('bcv').value||c.bcv||'';$('q_ipct').value=$('ipct').value||c.ipct||0.5;
- [['q_ce',0],['q_cc',0],['q_igtf',3],['q_rt',0]].forEach(([k,d])=>$(k).value=c[k]??d);$('q_rv').value=c.q_rv||'';
- ['q_tce','q_tcc'].forEach(k=>{if(c[k]){$(k).value=c[k];$(k).dataset.d=1}else{$(k).value='';delete $(k).dataset.d}});
+ $('q_pe').value=c.q_pe??0.5;$('q_pc').value=c.q_pc??1;$('q_ce').value=c.q_ce??0.2;$('q_igtf').value=c.q_igtf??3;
+ $('q_rs').value=c.q_rs||'';$('q_rc').value=c.q_rc||'';if(c.q_in)$('q_in').value=c.q_in;if(c.q_ref)$('q_ref').value=c.q_ref;
+ $('q_bcv').value=$('bcv').value;$('q_bst').textContent=$('bst').textContent;
  $('qm').hidden=false;document.body.style.overflow='hidden';$('qm').scrollTop=0;qcalc()}
 function qclose(){$('qm').hidden=true;document.body.style.overflow=''}
 function qcalc(){
- const b=qn('q_bcv'),i=qn('q_ipct');
- if(!$('q_tce').dataset.d)$('q_tce').value=b?+(b*(1+i/100)).toFixed(4):'';
- if(!$('q_tcc').dataset.d)$('q_tcc').value=b||'';
- const tce=qn('q_tce'),tcc=qn('q_tcc'),ce=qn('q_ce')/100,cc=qn('q_cc')/100,ig=qn('q_igtf')/100,rt=qn('q_rt')/100,rv=qn('q_rv'),a=qn('q_amt');
- const pe=tce*(1+ce),pc=tcc*(1+cc)+ig*b;                      // Bs por USD (todo incluido)
- const B=Q.mode=='bs'?a:Q.mode=='e'?a*pe:a*pc,Ue=pe>0?B/pe:0,Uc=pc>0?B/pc:0;
- const K=(t,v,d)=>`<div class="kc"><div class="k">${t}</div><div class="v">${v}</div><div class="d">${d}</div></div>`,r=(t,v)=>`<div class="r2"><span>${t}</span><b>${v}</b></div>`;
- $('q_lbl').textContent='Monto en '+{bs:'bolívares (Bs)',e:'USD electrónicos',c:'USD en efectivo'}[Q.mode];
- $('q_cards').innerHTML=K('Bolívares',f(B)+' Bs',Q.mode=='bs'?'monto ingresado':'costo total')+K('USD electrónicos',f(Ue),'a '+f(pe)+' Bs c/u')+`<div class="kc qk"><div class="k">USD en efectivo</div><div class="v">${f(Uc)}</div><div class="d">a ${f(pc)} Bs c/u con IGTF</div></div>`;
- $('q_des').innerHTML='<h2>USD electrónicos</h2>'+r('Compra '+f(Ue)+' USD × '+f(tce),f(Ue*tce)+' Bs')+r('Comisión ('+f(ce*100)+'%)',f(Ue*tce*ce)+' Bs')+r('Total',f(Ue*pe)+' Bs')+
-  '<h2 style="margin-top:14px">USD en efectivo (taquilla)</h2>'+r('Compra '+f(Uc)+' USD × '+f(tcc),f(Uc*tcc)+' Bs')+r('Comisión / diferencial del banco ('+f(cc*100)+'%)',f(Uc*tcc*cc)+' Bs')+
-  r('IGTF '+f(ig*100)+'% sobre '+f(Uc)+' USD a BCV '+f(b),f(Uc*ig*b)+' Bs')+r('Total',f(Uc*pc)+' Bs');
- const one=(t,U)=>{const net=U*(1-rt),ing=net*rv,gb=ing-B;return{t,net,ing,gb,gu:rv>0?gb/rv:0,pct:B?gb/B*100:0}},E=one('electrónicos',Ue),C=one('efectivo',Uc);
- $('q_gan').innerHTML=rv>0?[E,C].map(x=>`<div class="r2"><span><b>${x.t}</b><br><span class="mu">vendes ${f(x.net)} USD a ${f(rv)} = ${f(x.ing)} Bs</span></span><b class="${col(x.gb)}">${f(x.gu)} USDT<br>${f(x.gb)} Bs · ${f(x.pct)}%</b></div>`).join(''):'<div class="mu">Escribe la tasa de venta para ver la ganancia.</div>';
- Q.last={B,Ue,Uc,pc,tce,rv,C};
- D.q={bcv:b,ipct:i,q_ce:qn('q_ce'),q_cc:qn('q_cc'),q_igtf:qn('q_igtf'),q_rt:qn('q_rt'),q_rv:rv,q_tce:$('q_tce').dataset.d?tce:0,q_tcc:$('q_tcc').dataset.d?tcc:0};save();
+ const b=qn('q_bcv'),ppe=qn('q_pe'),ppc=qn('q_pc'),ce=qn('q_ce')/100,ig=qn('q_igtf')/100,rs=qn('q_rs'),rc=qn('q_rc'),a=Q.val=qeval(Q.ex);
+ const tce=b*(1+ppe/100),tcc=b*(1+ppc/100),ke=tce*(1+ce),kc=tcc*(1+ce)+ig*b;       // Bs por USD (todo incluido)
+ const R={bcv:b,e:ke,c:kc,u:rs},uin=$('q_in').value,ref=$('q_ref').value;
+ const B=uin=='bs'?a:a*(R[uin]||0),am=k=>R[k]>0?B/R[k]:0,Ue=am('e'),Uc=am('c'),Ut=am('u');
+ const comB=uin=='c'?Uc*tcc*ce:Ue*tce*ce;
+ [...$('q_ref').options].forEach(o=>{o.textContent={bcv:'BCV · USD oficial',c:'USD efectivo (+'+ppc.toLocaleString('es-VE')+'%)',e:'USD electrónico (+'+ppe.toLocaleString('es-VE')+'%)',u:'USDT'}[o.value]});
+ const U={bs:'Bs',bcv:'USD (BCV)',e:'USD electrónicos',c:'USD en efectivo',u:'USDT'},same=uin==ref&&uin!='bs',tgt=same?'bs':ref,val=tgt=='bs'?B:am(tgt);
+ $('q_ex').textContent=qfx(Q.ex)+(Q.ex?' '+U[uin]:'');
+ $('q_big').textContent='= '+f(val)+' '+U[tgt];
+ $('q_rate').textContent=tgt=='bs'?'Equivalente en bolívares':R[tgt]>0?'Tasa: '+f(R[tgt])+' Bs por '+(tgt=='u'?'USDT':'USD'):'Escribe la tasa USDT abajo';
+ const K=(t,v,d)=>`<div class="kc"><div class="k">${t}</div><div class="v">${v}</div><div class="d">${d}</div></div>`,r=(t,v,cl='')=>`<div class="r2"><span>${t}</span><b class="${cl}">${v}</b></div>`;
+ $('q_cards').innerHTML=K('Bolívares',f(B)+' Bs','comisión electrónica '+f(ce*100)+'%: '+f(comB)+' Bs')+K('USD electrónicos',f(Ue),'a '+f(ke)+' Bs c/u')+
+  K('USD en efectivo',f(Uc),'a '+f(kc)+' Bs c/u con retiro')+K('USDT',rs>0?f(Ut):'—',rs>0?'a '+f(rs)+' Bs':'escribe la tasa USDT');
+ // ---- USD en efectivo: cálculo directo
+ const compra=Uc*tcc,comEl=compra*ce,igUsd=Uc*ig,igBs=igUsd*b,costo=compra+comEl+igBs,ing=Uc*rc,gb=ing-costo,gu=rs>0?gb/rs:0,pct=costo?gb/costo*100:0,cl=col(gb);
+ $('q_res').innerHTML=r('USD en efectivo comprados',f(Uc)+' USD')+
+  r('Compra base (+'+f(ppc)+'% sobre BCV '+f(b)+')',f(compra)+' Bs')+
+  r('Comisión electrónica ('+f(ce*100)+'%)',f(comEl)+' Bs')+
+  r('Retiro en taquilla ('+f(ig*100)+'%): '+f(igUsd)+' USD × BCV '+f(b),f(igBs)+' Bs')+
+  `<div class="r2"><span><b>Costo total en Bs</b></span><b class="big">${f(costo)} Bs</b></div>`+
+  (rc>0?r('Venta: '+f(Uc)+' USD × '+f(rc),f(ing)+' Bs')+
+   `<div class="r2"><span><b>Ganancia neta</b></span><b class="${cl} big">${f(gb)} Bs<br>${f(pct)}%</b></div>`+
+   r('En USD (a la tasa de venta)',rc>0?f(gb/rc)+' USD':'—',cl)+r('En USDT',rs>0?f(gu)+' USDT':'escribe la tasa USDT',cl)
+   :'<div class="mu" style="margin-top:8px">Escribe a cuánto vendiste los USD en efectivo para ver la ganancia.</div>');
+ Q.last={B,Ue,Uc,kc,tce,rs,rc,ing,gb,gu,pct};
+ D.q={q_pe:ppe,q_pc:ppc,q_ce:qn('q_ce'),q_igtf:qn('q_igtf'),q_rs:rs,q_rc:rc,q_in:uin,q_ref:ref};save();
 }
-['q_tce','q_tcc'].forEach(k=>$(k).addEventListener('input',()=>{if($(k).value==='')delete $(k).dataset.d;else $(k).dataset.d=1}));
+document.querySelectorAll('.kp button').forEach(b=>b.onclick=()=>qkey(b.dataset.k));
+$('q_in').addEventListener('change',()=>{const v=$('q_in').value;if(v=='c')$('q_pc').value=1;else if(v=='e')$('q_pe').value=0.5});
+$('q_bcv').addEventListener('input',()=>{$('bcv').value=$('q_bcv').value;$('bcv').dispatchEvent(new Event('input'))});
 document.querySelectorAll('#qm input').forEach(e=>e.addEventListener('input',qcalc));
-$('qmd').onclick=e=>{const b=e.target.closest('button');if(!b)return;Q.mode=b.dataset.m;document.querySelectorAll('#qmd button').forEach(x=>x.classList.toggle('on',x===b));qcalc()};
+document.querySelectorAll('#qm select').forEach(e=>e.addEventListener('change',qcalc));
+$('q_bb').onclick=()=>refreshBcv(false);
 $('qopen').onclick=qopen;$('qclose').onclick=qclose;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('qm').hidden)qclose()});
+document.addEventListener('keydown',e=>{if($('qm').hidden)return;if(e.key==='Escape'){qclose();return}
+ if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+ const m={'*':'×','/':'÷','-':'−',',':'.','Enter':'=','Backspace':'⌫','Delete':'C'},k=m[e.key]||e.key;
+ if(/^[0-9.+−×÷=C⌫]$/.test(k)){e.preventDefault();qkey(k)}});
 $('q_send').onclick=()=>{const L=Q.last;if(!(L&&L.Ue>0)){alert('Escribe un monto');return}
- $('uc').value=+L.Ue.toFixed(2);$('rc').value=L.tce;if(L.rv>0)$('rv').value=L.rv;$('com').value=qn('q_ce');W.mode='ya';
+ $('uc').value=+L.Ue.toFixed(2);$('rc').value=+L.tce.toFixed(4);if(L.rs>0)$('rv').value=L.rs;$('com').value=qn('q_ce');W.mode='ya';
  document.querySelectorAll('#md button').forEach(x=>x.classList.toggle('on',x.dataset.m=='ya'));qclose();tab(0);showCalc();window.scrollTo(0,0)};
-$('q_reg').onclick=()=>{const L=Q.last;if(!(L&&L.Uc>0&&L.rv>0)){alert('Escribe el monto y la tasa de venta');return}const C=L.C;
- D.ops.push({id:Date.now(),ts:new Date().toISOString(),cash:true,rt:'USD efectivo → taquilla + venta',bank:'Efectivo',route:'Taquilla',uc:L.Uc,rc:L.pc,rv:L.rv,uv:L.B/L.rv,rec:C.net,costo:L.B,cb:L.B,cc:0,ing:C.ing,sob:C.gb,gu:C.gu,gb:C.gb,rent:C.pct,fx:1,rnd:1,bk:0,pg:0,dep:0,com:0,pmn:0,pmt:0,dB:0,dP:0,dD:0,net:L.Uc,seg:L.Uc,mx:L.Uc,dtp:'FIAT',rdm:'n',adjf:0});
+$('q_reg').onclick=()=>{const L=Q.last;if(!(L&&L.Uc>0&&L.rs>0&&L.rc>0)){alert('Escribe el monto, la tasa USDT y la tasa a la que vendiste los USD en efectivo');return}
+ D.ops.push({id:Date.now(),ts:new Date().toISOString(),cash:true,rt:'USD efectivo → taquilla + venta en la calle',bank:'Efectivo',route:'Taquilla',uc:L.Uc,rc:L.kc,rv:L.rs,rcalle:L.rc,uv:L.B/L.rs,rec:L.Uc,costo:L.B,cb:L.B,cc:0,ing:L.ing,sob:L.gb,gu:L.gu,gb:L.gb,rent:L.pct,fx:1,rnd:1,bk:0,pg:0,dep:0,com:0,pmn:0,pmt:0,dB:0,dP:0,dD:0,net:L.Uc,seg:L.Uc,mx:L.Uc,dtp:'FIAT',rdm:'n',adjf:0});
  save();view();showCalc();alert('Operación en efectivo guardada en el historial')};
 function init(){$('cap').value=D.cap;$('dpw').value=D.dpw;$('ref').value=dkey(new Date());$('gd').value=dkey(new Date());resetForm();$('bcv').value=D.bcv||'';$('ipct').value=D.ipct??0.5;pickBank(W.bank,true);const v=bcvCalc();if(v)$('rc').value=+v.toFixed(4);bst();p2pStatus();go(1);view();gastos()}
 init();refreshBcv(true);
